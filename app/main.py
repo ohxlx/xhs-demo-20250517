@@ -61,124 +61,127 @@ def home():
 # —— 广场（所有人的帖子）——
 @bp.route("/feed", methods=["GET"])
 def feed():
+    page = int(request.args.get('page', 1))
+    per_page = 10  # 每页显示10条帖子
+    offset = (page - 1) * per_page
+    
     posts = []
-    comments_top_map = {}  # post_id -> [top_comments]
-    replies_map = {}       # top_comment_id -> [all descendants (level >=1)]
+    total_posts = 0
     try:
         with get_conn().cursor(pymysql.cursors.DictCursor) as cur:
-            # 1) 取最新 50 条帖子 + 作者（带 user_id）
+            # 1) 获取总帖子数
+            cur.execute("SELECT COUNT(*) as total FROM posts")
+            total_posts = cur.fetchone()['total']
+            
+            # 2) 分页获取帖子 + 作者
             cur.execute("""
                 SELECT p.id, p.user_id, p.content, p.created_at,
                        u.username, u.nickname
                 FROM posts p
                 JOIN users u ON u.id = p.user_id
                 ORDER BY p.created_at DESC
-                LIMIT 50
-            """)
+                LIMIT %s OFFSET %s
+            """, (per_page, offset))
             posts = cur.fetchall()
 
             if not posts:
+                total_pages = 0
                 return render_template(
                     "feed.html",
                     posts=[],
-                    comments_top_map={},
-                    replies_map={},
+                    current_page=page,
+                    total_pages=total_pages,
+                    has_prev=False,
+                    has_next=False,
+                    prev_page=None,
+                    next_page=None,
                     is_logged_in=bool(session.get("uid"))
                 )
 
-            # 2) 取这些帖子的所有评论（不限制层级）
+            # 3) 只加载每个帖子的前3条顶层评论（性能优化）
+            comments_summary = {}  # post_id -> {'comments': [comments], 'total': count}
             post_ids = tuple(p["id"] for p in posts)
-            if len(post_ids) == 1:
-                in_clause = f"({post_ids[0]})"
-            else:
-                in_clause = str(post_ids)
+            
+            for post in posts:
+                post_id = post["id"]
+                
+                # 获取该帖子的评论统计
+                cur.execute("""
+                    SELECT COUNT(*) as total_comments
+                    FROM comments 
+                    WHERE post_id = %s AND parent_id IS NULL
+                """, (post_id,))
+                total_comments = cur.fetchone()['total_comments']
+                
+                # 只获取前3条顶层评论及其基本回复
+                cur.execute("""
+                    SELECT c.id, c.post_id, c.user_id, c.parent_id, c.content, c.created_at,
+                           u.username, u.nickname,
+                           COALESCE(like_counts.count, 0) as like_count,
+                           CASE WHEN user_likes.comment_id IS NOT NULL THEN 1 ELSE 0 END as user_liked
+                    FROM comments c
+                    JOIN users u ON u.id = c.user_id
+                    LEFT JOIN (
+                        SELECT comment_id, COUNT(*) as count 
+                        FROM comment_likes 
+                        GROUP BY comment_id
+                    ) like_counts ON like_counts.comment_id = c.id
+                    LEFT JOIN comment_likes user_likes ON user_likes.comment_id = c.id AND user_likes.user_id = %s
+                    WHERE c.post_id = %s AND c.parent_id IS NULL
+                    ORDER BY c.created_at ASC
+                    LIMIT 3
+                """, (session.get("uid") or 0, post_id))
+                top_comments = cur.fetchall()
+                
+                # 为每个顶层评论获取前2条回复
+                for comment in top_comments:
+                    cur.execute("""
+                        SELECT r.id, r.post_id, r.user_id, r.parent_id, r.content, r.created_at,
+                               u.username, u.nickname,
+                               pc.username as parent_username, pc.nickname as parent_nickname
+                        FROM comments r
+                        JOIN users u ON u.id = r.user_id
+                        LEFT JOIN comments p ON p.id = r.parent_id
+                        LEFT JOIN users pc ON pc.id = p.user_id
+                        WHERE r.post_id = %s AND (r.parent_id = %s OR r.parent_id IN (
+                            SELECT id FROM comments WHERE parent_id = %s
+                        ))
+                        ORDER BY r.created_at ASC
+                        LIMIT 2
+                    """, (post_id, comment['id'], comment['id']))
+                    comment['replies'] = cur.fetchall()
+                
+                comments_summary[post_id] = {
+                    'comments': top_comments,
+                    'total': total_comments
+                }
 
-            cur.execute(f"""
-                SELECT c.id, c.post_id, c.user_id, c.parent_id, c.content, c.created_at,
-                       u.username, u.nickname,
-                       COALESCE(like_counts.count, 0) as like_count,
-                       CASE WHEN user_likes.comment_id IS NOT NULL THEN 1 ELSE 0 END as user_liked
-                FROM comments c
-                JOIN users u ON u.id = c.user_id
-                LEFT JOIN (
-                    SELECT comment_id, COUNT(*) as count 
-                    FROM comment_likes 
-                    GROUP BY comment_id
-                ) like_counts ON like_counts.comment_id = c.id
-                LEFT JOIN comment_likes user_likes ON user_likes.comment_id = c.id AND user_likes.user_id = %s
-                WHERE c.post_id IN {in_clause}
-                ORDER BY c.created_at ASC
-            """, (session.get("uid") or 0,))
-            all_comments = cur.fetchall()
-
-            # 3) 按 post 分桶，并建立 id -> comment 映射，便于回溯父链
-            by_post = {}
-            id_map = {}
-            for c in all_comments:
-                by_post.setdefault(c["post_id"], []).append(c)
-                id_map[c["id"]] = c
-
-            # 4) 计算每条评论的 “根评论”（顶层 = 自己；否则顺着 parent_id 找到顶层）
-            def find_root_id(cm):
-                parent_id = cm["parent_id"]
-                if parent_id is None:
-                    return cm["id"]
-                visited = set()
-                cur_node = cm
-                while cur_node.get("parent_id") is not None:
-                    pid = cur_node["parent_id"]
-                    if pid in visited:
-                        break
-                    visited.add(pid)
-                    parent = id_map.get(pid)
-                    if not parent or parent["post_id"] != cm["post_id"]:
-                        break
-                    cur_node = parent
-                return cur_node["id"]
-
-            # 5) 构建两张表：
-            #    - comments_top_map[post_id] = [顶层评论列表（parent_id is null）]
-            #    - replies_map[top_id] = [该顶层下的所有后代（按时间升序）]
-            for p in posts:
-                pid = p["id"]
-                tops = []
-                replies_map_for_post = {}  # 临时：top_id -> list
-                for c in by_post.get(pid, []):
-                    if c["parent_id"] is None:
-                        tops.append(c)
-                    else:
-                        top_id = find_root_id(c)
-                        replies_map_for_post.setdefault(top_id, []).append(c)
-
-                # 给所有非顶层评论补上“被回复者昵称/用户名/内容”，便于模板显示
-                for lst in replies_map_for_post.values():
-                    for cm in lst:
-                        parent = id_map.get(cm["parent_id"])
-                        if parent:
-                            cm["parent_username"] = parent.get("username")
-                            cm["parent_nickname"] = parent.get("nickname")
-                            cm["parent_content"] = parent.get("content")  # ← 新增：被回复内容
-                        else:
-                            cm["parent_username"] = None
-                            cm["parent_nickname"] = None
-                            cm["parent_content"] = None
-
-                # 顶层评论按时间升序
-                tops.sort(key=lambda x: x["created_at"])
-
-                comments_top_map[pid] = tops
-                for top in tops:
-                    tid = top["id"]
-                    replies_map[tid] = replies_map_for_post.get(tid, [])
+            # 4) 计算分页信息
+            total_pages = (total_posts + per_page - 1) // per_page
+            has_prev = page > 1
+            has_next = page < total_pages
+            prev_page = page - 1 if has_prev else None
+            next_page = page + 1 if has_next else None
 
     except Exception as e:
         flash(f"读取广场失败：{e}", "error")
+        comments_summary = {}
+        total_pages = 0
+        has_prev = False
+        has_next = False
+        prev_page = None
+        next_page = None
 
     return render_template(
         "feed.html",
         posts=posts,
-        comments_top_map=comments_top_map,
-        replies_map=replies_map,
+        comments_summary=comments_summary,
+        current_page=page,
+        total_pages=total_pages,
+        has_prev=has_prev,
+        has_next=has_next,
+        prev_page=prev_page,
+        next_page=next_page,
         is_logged_in=bool(session.get("uid"))
     )
 
@@ -226,14 +229,21 @@ def comment(post_id: int):
         flash(f"发布评论失败：{e}", "error")
     return redirect(url_for("main.feed") + f"#post-{post_id}")
 
-# —— 用户公开主页 ——
-@bp.route("/user/<int:user_id>", methods=["GET"])
-def user_posts(user_id: int):
+# —— 用户主页 ——
+@bp.route("/profile/<int:user_id>", methods=["GET"])
+def user_profile(user_id: int):
+    """查看其他用户的主页"""
     profile = None
     posts = []
-    post_count = 0
+    total_likes = 0
+    page = int(request.args.get('page', 1))
+    per_page = 20
+    offset = (page - 1) * per_page
+    total_posts = 0
+    
     try:
         with get_conn().cursor(pymysql.cursors.DictCursor) as cur:
+            # 获取用户信息
             cur.execute("""
                 SELECT id, username, nickname, created_at
                 FROM users
@@ -245,51 +255,110 @@ def user_posts(user_id: int):
                 flash("该用户不存在。", "error")
                 return redirect(url_for("main.feed"))
 
-            cur.execute("SELECT COUNT(*) AS cnt FROM posts WHERE user_id=%s", (user_id,))
-            post_count = (cur.fetchone() or {}).get("cnt", 0)
+            # 获取总帖子数
+            cur.execute("SELECT COUNT(*) as total FROM posts WHERE user_id=%s", (user_id,))
+            total_posts = cur.fetchone()['total']
 
+            # 分页获取用户帖子
             cur.execute("""
                 SELECT id, content, created_at
                 FROM posts
                 WHERE user_id=%s
                 ORDER BY created_at DESC
-                LIMIT 100
-            """, (user_id,))
+                LIMIT %s OFFSET %s
+            """, (user_id, per_page, offset))
             posts = cur.fetchall()
+            
+            # 获取用户所有评论的获赞总数
+            cur.execute("""
+                SELECT COUNT(*) as total_likes
+                FROM comment_likes cl
+                JOIN comments c ON c.id = cl.comment_id
+                WHERE c.user_id = %s
+            """, (user_id,))
+            result = cur.fetchone()
+            total_likes = result["total_likes"] if result else 0
+            
+        # 计算分页信息
+        total_pages = (total_posts + per_page - 1) // per_page if total_posts > 0 else 1
+        has_prev = page > 1
+        has_next = page < total_pages
+        prev_page = page - 1 if has_prev else None
+        next_page = page + 1 if has_next else None
+            
     except Exception as e:
         flash(f"读取用户主页失败：{e}", "error")
         return redirect(url_for("main.feed"))
 
     display_name = profile["nickname"] or profile["username"]
-    avatar_text = (display_name[:2] or "?").upper()
 
     return render_template(
-        "user.html",
-        profile=profile,
-        posts=posts,
-        post_count=post_count,
+        "profile.html",
         display_name=display_name,
-        avatar_text=avatar_text,
-        current_uid=session.get("uid")
+        username=profile["username"],
+        nickname=profile["nickname"],
+        posts=posts,
+        total_likes=total_likes,
+        profile_user_id=user_id,
+        current_page=page,
+        total_pages=total_pages,
+        has_prev=has_prev,
+        has_next=has_next,
+        prev_page=prev_page,
+        next_page=next_page
     )
 
 @bp.route("/me", methods=["GET"])
 @login_required
 def me():
     display = session.get("nickname") or session.get("username")
+    page = int(request.args.get('page', 1))
+    per_page = 20  # 我的页面显示更多
+    offset = (page - 1) * per_page
+    
     posts = []
+    total_likes = 0
+    total_posts = 0
     try:
         with get_conn().cursor(pymysql.cursors.DictCursor) as cur:
+            # 获取总帖子数
+            cur.execute("SELECT COUNT(*) as total FROM posts WHERE user_id=%s", (session.get("uid"),))
+            total_posts = cur.fetchone()['total']
+            
+            # 分页获取用户帖子
             cur.execute("""
                 SELECT id, content, created_at
                 FROM posts
                 WHERE user_id=%s
                 ORDER BY created_at DESC
-                LIMIT 100
-            """, (session.get("uid"),))
+                LIMIT %s OFFSET %s
+            """, (session.get("uid"), per_page, offset))
             posts = cur.fetchall()
+            
+            # 获取用户所有评论的获赞总数
+            cur.execute("""
+                SELECT COUNT(*) as total_likes
+                FROM comment_likes cl
+                JOIN comments c ON c.id = cl.comment_id
+                WHERE c.user_id = %s
+            """, (session.get("uid"),))
+            result = cur.fetchone()
+            total_likes = result["total_likes"] if result else 0
+            
+        # 计算分页信息
+        total_pages = (total_posts + per_page - 1) // per_page if total_posts > 0 else 1
+        has_prev = page > 1
+        has_next = page < total_pages
+        prev_page = page - 1 if has_prev else None
+        next_page = page + 1 if has_next else None
+            
     except Exception as e:
-        flash(f"读取帖子失败：{e}", "error")
+        flash(f"读取数据失败：{e}", "error")
+        total_pages = 1
+        has_prev = False
+        has_next = False
+        prev_page = None
+        next_page = None
 
     return render_template(
         "me.html",
@@ -297,7 +366,14 @@ def me():
         username=session.get("username"),
         nickname=session.get("nickname"),
         posts=posts,
-        uid=session.get("uid")
+        total_likes=total_likes,
+        uid=session.get("uid"),
+        current_page=page,
+        total_pages=total_pages,
+        has_prev=has_prev,
+        has_next=has_next,
+        prev_page=prev_page,
+        next_page=next_page
     )
 
 @bp.route("/post", methods=["POST"])
@@ -332,6 +408,120 @@ def delete_post(post_id: int):
     except Exception as e:
         flash(f"删除失败：{e}", "error")
     return redirect(url_for("main.me"))
+
+# —— API接口：按需加载评论 ——
+@bp.route("/api/comments/<int:post_id>", methods=["GET"])
+def api_load_comments(post_id: int):
+    """加载指定帖子的更多评论"""
+    page = int(request.args.get('page', 1))
+    per_page = 10
+    offset = (page - 1) * per_page
+    
+    try:
+        with get_conn().cursor(pymysql.cursors.DictCursor) as cur:
+            # 获取评论总数
+            cur.execute("""
+                SELECT COUNT(*) as total
+                FROM comments 
+                WHERE post_id = %s AND parent_id IS NULL
+            """, (post_id,))
+            total_comments = cur.fetchone()['total']
+            
+            # 获取分页评论
+            cur.execute("""
+                SELECT c.id, c.post_id, c.user_id, c.parent_id, c.content, c.created_at,
+                       u.username, u.nickname,
+                       COALESCE(like_counts.count, 0) as like_count,
+                       CASE WHEN user_likes.comment_id IS NOT NULL THEN 1 ELSE 0 END as user_liked
+                FROM comments c
+                JOIN users u ON u.id = c.user_id
+                LEFT JOIN (
+                    SELECT comment_id, COUNT(*) as count 
+                    FROM comment_likes 
+                    GROUP BY comment_id
+                ) like_counts ON like_counts.comment_id = c.id
+                LEFT JOIN comment_likes user_likes ON user_likes.comment_id = c.id AND user_likes.user_id = %s
+                WHERE c.post_id = %s AND c.parent_id IS NULL
+                ORDER BY c.created_at ASC
+                LIMIT %s OFFSET %s
+            """, (session.get("uid") or 0, post_id, per_page, offset))
+            comments = cur.fetchall()
+            
+            # 为每个评论加载回复
+            for comment in comments:
+                cur.execute("""
+                    SELECT r.id, r.post_id, r.user_id, r.parent_id, r.content, r.created_at,
+                           u.username, u.nickname,
+                           pc.username as parent_username, pc.nickname as parent_nickname
+                    FROM comments r
+                    JOIN users u ON u.id = r.user_id
+                    LEFT JOIN comments p ON p.id = r.parent_id
+                    LEFT JOIN users pc ON pc.id = p.user_id
+                    WHERE r.post_id = %s AND r.parent_id = %s
+                    ORDER BY r.created_at ASC
+                    LIMIT 5
+                """, (post_id, comment['id']))
+                comment['replies'] = cur.fetchall()
+            
+            total_pages = (total_comments + per_page - 1) // per_page
+            has_more = page < total_pages
+            
+            return jsonify({
+                "success": True,
+                "comments": comments,
+                "has_more": has_more,
+                "total": total_comments,
+                "page": page
+            })
+            
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+
+@bp.route("/api/replies/<int:comment_id>", methods=["GET"])
+def api_load_replies(comment_id: int):
+    """加载指定评论的更多回复"""
+    page = int(request.args.get('page', 1))
+    per_page = 10
+    offset = (page - 1) * per_page
+    
+    try:
+        with get_conn().cursor(pymysql.cursors.DictCursor) as cur:
+            # 获取回复总数
+            cur.execute("""
+                SELECT COUNT(*) as total
+                FROM comments 
+                WHERE parent_id = %s
+            """, (comment_id,))
+            total_replies = cur.fetchone()['total']
+            
+            # 获取分页回复
+            cur.execute("""
+                SELECT r.id, r.post_id, r.user_id, r.parent_id, r.content, r.created_at,
+                       u.username, u.nickname,
+                       pc.username as parent_username, pc.nickname as parent_nickname
+                FROM comments r
+                JOIN users u ON u.id = r.user_id
+                LEFT JOIN comments p ON p.id = r.parent_id
+                LEFT JOIN users pc ON pc.id = p.user_id
+                WHERE r.parent_id = %s
+                ORDER BY r.created_at ASC
+                LIMIT %s OFFSET %s
+            """, (comment_id, per_page, offset))
+            replies = cur.fetchall()
+            
+            total_pages = (total_replies + per_page - 1) // per_page
+            has_more = page < total_pages
+            
+            return jsonify({
+                "success": True,
+                "replies": replies,
+                "has_more": has_more,
+                "total": total_replies,
+                "page": page
+            })
+            
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
 
 # —— 点赞功能 ——
 @bp.route("/like/<int:comment_id>", methods=["POST"])
@@ -392,5 +582,27 @@ def init_likes_table():
             """
             cur.execute(create_sql)
             return jsonify({"success": True, "message": "comment_likes table created successfully"})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+
+@bp.route("/admin/optimize-db", methods=["GET"])
+def optimize_database():
+    """数据库性能优化（添加必要索引）"""
+    try:
+        from .db import get_conn
+        with get_conn().cursor() as cur:
+            # 为帖子表添加索引
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_posts_created_at ON posts(created_at DESC)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_posts_user_created ON posts(user_id, created_at DESC)")
+            
+            # 为评论表添加索引
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_comments_post_parent ON comments(post_id, parent_id)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_comments_parent_created ON comments(parent_id, created_at)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_comments_user_created ON comments(user_id, created_at DESC)")
+            
+            # 为用户表添加索引（如果需要）
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)")
+            
+            return jsonify({"success": True, "message": "数据库索引优化完成"})
     except Exception as e:
         return jsonify({"success": False, "message": str(e)}), 500

@@ -4,69 +4,397 @@
 
 {% set post_count = posts|length %}
 {% set display = display_name %}
-{% set avatar_text = (display[:1] if display else '?')|upper %}
+{% set avatar_text = (display[:2] if display else '??')|upper %}
 
-<!-- 顶部信息卡 -->
-<div class="hero-card">
-  <div class="hero-left">
-    <div class="avatar-lg">{{ avatar_text }}</div>
-    <div>
-      <h1 class="hero-title">{{ display }}</h1>
-      <div class="badges">
-        <span class="badge">用户名：{{ username }}</span>
-        <span class="badge">昵称：{{ nickname or '（未设置）' }}</span>
-        <span class="badge">发帖：{{ post_count }}</span>
-        {% if uid %}
-        <span class="badge link"><a href="{{ url_for('main.user_posts', user_id=uid) }}">查看我的公开主页 →</a></span>
-        {% endif %}
+<style>
+  /* 小红书风格个人页面样式 - 与广场页面完全统一 */
+  :root {
+    --xhs-red: #fe2c54;
+    --xhs-red-hover: #e02847;
+    --xhs-red-light: rgba(254, 44, 84, 0.1);
+    --text-black: #333333;
+    --text-gray: #666666;
+    --text-light: #999999;
+    --bg-light: #fafafa;
+    --bg-white: #ffffff;
+    --border-light: #f0f0f0;
+    --shadow-light: 0 2px 12px rgba(0, 0, 0, 0.06);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --radius-large: 16px;
+    --radius-medium: 12px;
+    --radius-small: 8px;
+  }
+  
+  /* 与广场页面完全一致的容器 */
+  .xhs-container {
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  
+  /* ====== 与广场页面一致的头部设计 ====== */
+  .xhs-header {
+    background: linear-gradient(135deg, #fe2c54 0%, #ff6b6b 100%);
+    color: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: var(--radius-large);
+    text-align: center;
+  }
+  
+  .xhs-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  
+  .xhs-header p {
+    margin: 8px 0 0;
+    opacity: 0.9;
+    font-size: 14px;
+  }
+  
+  /* 个人资料信息区域 */
+  .xhs-profile-info {
+    background: var(--bg-white);
+    border-radius: var(--radius-medium);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-light);
+  }
+  
+  .xhs-profile-main {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  
+  .xhs-profile-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--xhs-red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+    flex-shrink: 0;
+  }
+  
+  .xhs-profile-details h2 {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-black);
+  }
+  
+  .xhs-profile-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--text-gray);
+  }
+  
+  .xhs-stat-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .xhs-stat-number {
+    font-weight: 600;
+    color: var(--xhs-red);
+  }
+  
+  .xhs-profile-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
+  }
+  
+  /* 发布区域 */
+  .xhs-composer {
+    background: var(--bg-white);
+    border-radius: var(--radius-medium);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-light);
+  }
+  
+  .xhs-composer h3 {
+    margin: 0 0 16px 0;
+    color: var(--text-black);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  
+  .xhs-composer-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .xhs-textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-medium);
+    font-size: 15px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  
+  .xhs-textarea:focus {
+    border-color: var(--xhs-red);
+    box-shadow: 0 0 0 3px var(--xhs-red-light);
+  }
+  
+  .xhs-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  
+  /* 按钮样式 */
+  .xhs-btn {
+    padding: 8px 16px;
+    border-radius: var(--radius-medium);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .xhs-btn-primary {
+    background: var(--xhs-red);
+    color: white;
+  }
+  .xhs-btn-primary:hover {
+    background: var(--xhs-red-hover);
+  }
+  
+  .xhs-btn-secondary {
+    background: var(--bg-light);
+    color: var(--text-gray);
+    border: 1px solid var(--border-light);
+  }
+  .xhs-btn-secondary:hover {
+    background: #f0f0f0;
+    color: var(--text-black);
+    text-decoration: none;
+  }
+  
+  .xhs-btn-danger {
+    background: #ff4757;
+    color: white;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .xhs-btn-danger:hover {
+    background: #ff3838;
+  }
+  
+  /* 内容列表 */
+  .xhs-section-title {
+    margin: 24px 0 16px 0;
+    color: var(--text-black);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  
+  .xhs-posts-grid {
+    display: grid;
+    gap: 16px;
+  }
+  
+  .xhs-post-card {
+    background: var(--bg-white);
+    border-radius: var(--radius-medium);
+    overflow: hidden;
+    box-shadow: var(--shadow-light);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  
+  .xhs-post-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+  }
+  
+  .xhs-post-header {
+    padding: 16px 20px 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  
+  .xhs-post-meta {
+    color: var(--text-light);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  
+  .xhs-post-id {
+    color: var(--xhs-red);
+    font-weight: 500;
+  }
+  
+  .xhs-post-content {
+    padding: 12px 20px 16px 20px;
+    color: var(--text-black);
+    font-size: 15px;
+    line-height: 1.6;
+    word-break: break-word;
+  }
+  
+  .xhs-post-actions {
+    padding: 0 20px 16px 20px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  
+  /* 空状态 */
+  .xhs-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-light);
+  }
+  
+  .xhs-empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+  
+  .xhs-empty p {
+    margin: 8px 0;
+  }
+  
+  .xhs-empty .sub-text {
+    font-size: 14px;
+    color: var(--text-light);
+  }
+  
+  /* 响应式设计 */
+  @media (max-width: 768px) {
+    .xhs-container {
+      padding: 0 16px;
+    }
+    
+    .xhs-profile-main {
+      flex-direction: column;
+      text-align: center;
+      gap: 12px;
+    }
+    
+    .xhs-profile-avatar {
+      width: 56px;
+      height: 56px;
+      font-size: 20px;
+    }
+    
+    .xhs-profile-actions {
+      justify-content: center;
+    }
+    
+    .xhs-profile-stats {
+      justify-content: center;
+    }
+  }
+</style>
+
+<div class="xhs-container">
+  <!-- 与广场页面一致的头部 -->
+  <div class="xhs-header">
+    <h1>我的</h1>
+    <p>管理我的内容，记录美好生活</p>
+  </div>
+  
+  <!-- 个人资料信息 -->
+  <div class="xhs-profile-info">
+    <div class="xhs-profile-main">
+      <div class="xhs-profile-avatar">{{ avatar_text }}</div>
+      <div class="xhs-profile-details">
+        <h2>{{ display }}</h2>
+        <div class="xhs-profile-stats">
+          <div class="xhs-stat-item">
+            <span class="xhs-stat-number">{{ post_count }}</span>
+            <span>篇笔记</span>
+          </div>
+          <div class="xhs-stat-item">
+            <span class="xhs-stat-number">{{ total_likes }}</span>
+            <span>获赞</span>
+          </div>
+        </div>
       </div>
     </div>
+    <div class="xhs-profile-actions">
+      <a class="xhs-btn xhs-btn-secondary" href="{{ url_for('main.feed') }}">
+        ← 返回广场
+      </a>
+      <form method="post" action="{{ url_for('auth.logout') }}" style="display: inline;">
+        <button class="xhs-btn xhs-btn-secondary" type="submit">退出登录</button>
+      </form>
+    </div>
   </div>
-  <div class="hero-actions">
-    <a class="btn ghost" href="{{ url_for('main.feed') }}">← 返回广场</a>
-    <form method="post" action="{{ url_for('auth.logout') }}">
-      <button class="btn secondary" type="submit">退出登录</button>
+  
+  <!-- 发布区域 -->
+  <div class="xhs-composer">
+    <h3>✨ 分享新鲜事</h3>
+    <form class="xhs-composer-form" method="post" action="{{ url_for('main.create_post') }}">
+      <textarea 
+        name="content" 
+        class="xhs-textarea"
+        maxlength="2000" 
+        placeholder="记录美好生活，分享此刻的想法..." 
+        required
+      ></textarea>
+      <div class="xhs-form-actions">
+        <button class="xhs-btn xhs-btn-primary" type="submit">发布笔记</button>
+      </div>
     </form>
   </div>
-</div>
-
-<!-- 发帖卡片 -->
-<div class="composer-card">
-  <div class="composer-head">
-    <h3>发帖子</h3>
-  </div>
-  <form method="post" action="{{ url_for('main.create_post') }}">
-    <label>内容</label>
-    <textarea name="content" maxlength="2000" placeholder="分享此刻的想法…（仅文本演示）" required></textarea>
-    <div class="composer-actions">
-      <button class="btn primary" type="submit">发布</button>
-    </div>
-  </form>
-</div>
-
-<div class="split"></div>
-
-<!-- 我的帖子列表 -->
-<h2 class="section-title">我发布的内容</h2>
-<div class="post-list">
-  {% if posts %}
-    {% for p in posts %}
-      <div class="post-card" id="post-{{ p.id }}">
-        <div class="post-meta">
-          <div>#{{ p.id }}</div>
-          <div>{{ p.created_at }}</div>
+  
+  <!-- 我的笔记 -->
+  <h2 class="xhs-section-title">我的笔记</h2>
+  <div class="xhs-posts-grid">
+    {% if posts %}
+      {% for p in posts %}
+        <div class="xhs-post-card" id="post-{{ p.id }}">
+          <div class="xhs-post-header">
+            <div class="xhs-post-meta">
+              <div class="xhs-post-id">#{{ p.id }}</div>
+              <div>{{ p.created_at }}</div>
+            </div>
+          </div>
+          <div class="xhs-post-content">{{ p.content | e }}</div>
+          <div class="xhs-post-actions">
+            <form method="post" action="{{ url_for('main.delete_post', post_id=p.id) }}" onsubmit="return confirm('确认删除这篇笔记吗？');">
+              <button class="xhs-btn-danger" type="submit">删除</button>
+            </form>
+          </div>
         </div>
-        <div class="post-content">{{ p.content | e }}</div>
-        <div class="post-actions">
-          <form method="post" action="{{ url_for('main.delete_post', post_id=p.id) }}" onsubmit="return confirm('确认删除该帖子？');">
-            <button class="btn danger" type="submit">删除</button>
-          </form>
-        </div>
+      {% endfor %}
+    {% else %}
+      <div class="xhs-empty">
+        <div class="xhs-empty-icon">📝</div>
+        <p>还没有发布任何笔记</p>
+        <p class="sub-text">开始记录你的美好生活吧～</p>
       </div>
-    {% endfor %}
-  {% else %}
-    <div class="hint">还没有发布任何内容。</div>
-  {% endif %}
+    {% endif %}
+  </div>
 </div>
 
 {% endblock %}
