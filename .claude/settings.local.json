@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cat:*)",
+      "Bash(python:*)",
+      "Bash(set MYSQL_HOST=192.168.10.102)",
+      "Bash(set MYSQL_PASSWORD=123456)",
+      "Bash(powershell:*)",
+      "Bash(wmic process where processid=31480 get commandline:*)",
+      "Bash(curl:*)",
+      "Bash(taskkill:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

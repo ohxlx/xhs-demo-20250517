@@ -57,7 +57,21 @@ def init_db():
             CONSTRAINT fk_comments_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         """
+    create_comment_likes = """
+        CREATE TABLE IF NOT EXISTS comment_likes (
+            id BIGINT PRIMARY KEY AUTO_INCREMENT,
+            comment_id BIGINT NOT NULL,
+            user_id BIGINT NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uk_comment_user (comment_id, user_id),
+            INDEX idx_comment_likes (comment_id),
+            INDEX idx_user_likes (user_id),
+            CONSTRAINT fk_comment_likes_comment FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE,
+            CONSTRAINT fk_comment_likes_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        """
     with get_conn().cursor() as cur:
         cur.execute(create_users)
         cur.execute(create_posts)
         cur.execute(create_comments)
+        cur.execute(create_comment_likes)

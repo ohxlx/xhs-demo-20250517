@@ -3,631 +3,790 @@
 {% block content %}
 
 <style>
-  /* ====== 列表与更多按钮布局 ====== */
-  .c-list{ display:flex; flex-direction:column; gap:12px; }
-  .c-more-row{ margin-top:8px; display:block; width:100%; }
-  .c-more-row details{ display:block; }
-  .c-more-row summary{ cursor:pointer; font-size:13px; color:#ff2442; }
-
-  /* ====== 文本折叠：默认不截断，仅当含 .clamped 时三行截断 ====== */
-  .c-text{
-    display:block; white-space:pre-wrap;
-    overflow:visible; max-height:none;
-    -webkit-line-clamp:unset;
-  }
-  .c-text.clamped{
-    display:-webkit-box;
-    -webkit-box-orient:vertical;
-    -webkit-line-clamp:3;
-    overflow:hidden;
-  }
-  .c-text-toggle{ margin-top:4px; font-size:12px; color:#ff2442; cursor:pointer; user-select:none; }
-  .c-text-toggle:hover{ text-decoration:underline; }
-
-  /* ====== 子回复折叠样式 ====== */
-  .r-more { margin-top:8px; }
-  .r-more > summary { font-size:12px; color:#ff2442; cursor:pointer; }
-  .r-more-list { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
-
-  /* ====== 帖子头部/作者信息 ====== */
-  .post-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-  .author-block{ display:flex; gap:10px; align-items:center; }
-  .author-name a{ font-weight:600; color:#111; text-decoration:none; }
-  .meta-line{ font-size:12px; color:#777; display:flex; align-items:center; gap:8px; }
-  .meta-dot{ width:4px;height:4px;border-radius:50%; background:#ccc; display:inline-block; }
-  .id-pill{ background:#f2f3f5; padding:2px 6px; border-radius:999px; font-size:12px; color:#555; }
-
-  /* ====== Avatar & Name —— 统一外观 ====== */
-  .avatar-ring{
-    position:relative;
-    display:inline-flex; align-items:center; justify-content:center;
-    border-radius:50%;
-    box-sizing:border-box;
-    border:1px solid rgba(0,0,0,.06);
-    /* 去掉 aspect-ratio，固定宽高，避免被拉扁和兼容性问题 */
-    overflow:visible;
-  }
-  .avatar-ring::after{
-    /* 外环：跟随 currentColor，因此行内 style 设置 color 即可 */
-    content:""; position:absolute; inset:-2px;
-    border-radius:50%;
-    border:2px solid currentColor; opacity:.15; pointer-events:none;
+  /* ====== 小红书风格全局设计变量 ====== */
+  :root {
+    /* 小红书经典红色 */
+    --xhs-red: #fe2c54;
+    --xhs-red-hover: #e02847;
+    --xhs-red-light: #fff5f6;
+    
+    /* 文字颜色 */
+    --text-black: #333333;
+    --text-gray: #666666;
+    --text-light: #999999;
+    --text-placeholder: #cccccc;
+    
+    /* 背景颜色 */
+    --bg-white: #ffffff;
+    --bg-gray: #f8f8f8;
+    --bg-light: #fafafa;
+    
+    /* 边框颜色 */
+    --border-light: #eeeeee;
+    --border-gray: #dddddd;
+    
+    /* 阴影 */
+    --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.08);
+    
+    /* 圆角 */
+    --radius-small: 4px;
+    --radius-medium: 8px;
+    --radius-large: 12px;
   }
 
-  .name-wrap{ display:flex; flex-direction:column; gap:2px; min-width:0; }
-  .name-line{ display:flex; align-items:center; gap:6px; min-width:0; }
-  .name-primary{
-    font-weight:600; color:#0f172a; max-width:22em;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  /* ====== 页面整体布局 ====== */
+  body {
+    background: var(--bg-light);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
-  .name-secondary{
-    font-size:12px; color:#64748b; display:flex; align-items:center; gap:6px;
+  
+  .xhs-container {
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 0 20px;
   }
-  .name-dot{ width:4px; height:4px; border-radius:50%; background:#cbd5e1; display:inline-block; }
-  .name-primary a{ color:inherit; text-decoration:none; }
-  .name-primary a:hover{ text-decoration:underline; }
-
-  /* 帖子头部大头像 */
-  .ph-ava.avatar-ring{
-    width:44px; height:44px; min-width:44px; min-height:44px;
-    font-weight:700; font-size:14px; line-height:1;
+  
+  /* ====== 小红书风格头部 ====== */
+  .xhs-header {
+    background: linear-gradient(135deg, #fe2c54 0%, #ff6b6b 100%);
+    color: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: var(--radius-large);
+    text-align: center;
   }
-
-  /* 评论/回复头像（统一尺寸、绝对正圆） */
-  .c-ava.avatar-ring, .r-ava.avatar-ring{
-    width:30px; height:30px; min-width:30px; min-height:30px;
-    font-weight:700; font-size:12px; line-height:1;
+  
+  .xhs-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
   }
-
-  /* 列表项与左右方向布局（修复“右侧头像看不到”） */
-  .c-item, .r-item{ display:flex; gap:8px; align-items:flex-start; }
-  .c-item.left { flex-direction: row; }
-  .c-item.right{ flex-direction: row-reverse; }
-  .r-item.left { flex-direction: row; }
-  .r-item.right{ flex-direction: row-reverse; }
-
-  /* 气泡与头部 */
-  .c-meta, .r-meta{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    font-size:12px; margin-bottom:6px;
+  
+  .xhs-header p {
+    margin: 8px 0 0;
+    opacity: 0.9;
+    font-size: 14px;
   }
-  .c-meta .name-wrap, .r-meta .name-wrap{ flex:1 1 auto; min-width:0; }
-  .tag-owner{ background:#111; color:#fff; border-radius:999px; padding:1px 6px; font-size:11px; margin-left:6px; transform:translateY(-1px); }
-  .tag-floor{ background:#f2f3f5; color:#333; border-radius:6px; padding:1px 6px; }
-  .reply-line{ color:#888; margin-left:6px; }
-  .reply-link{ font-size:12px; color:#ff2442; text-decoration:none; }
-  .reply-link:hover{ text-decoration:underline; }
-
-  .replies{ display:flex; flex-direction:column; gap:10px; margin-top:10px; padding-left:38px; position: relative; }
-
-  /* 帖子头图卡片（与作者色系呼应） */
-  .post-hero{
-    position: relative;
-    padding: 16px 16px 14px 16px;
-    border-radius: 16px;
-    border: 1px solid rgba(0,0,0,.06);
-    box-shadow: 0 4px 14px rgba(0,0,0,.06);
+  
+  /* ====== 帖子卡片 ====== */
+  .xhs-post {
+    background: var(--bg-white);
+    border-radius: var(--radius-large);
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
   }
-  .post-hero .ph-top{ display:flex; align-items:center; gap:12px; margin-bottom:8px; }
-  .post-hero .ph-body{
-    margin-top:8px;
-    font-size:16px; line-height:1.9;
-    background:#fff; border-radius:12px;
-    padding:14px 16px;
-    border:1px dashed rgba(0,0,0,.06);
-    white-space:pre-wrap;
+  
+  /* 帖子头部 */
+  .xhs-post-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-light);
   }
-  .post-hero .ph-accent{
-    position:absolute; left:0; top:12px; bottom:12px; width:5px; border-radius:5px;
+  
+  .xhs-author-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
   }
-  .post-hero .ph-id{
-    position:absolute; right:10px; top:10px;
-    font-size:12px; color:#67707b;
-    background:rgba(255,255,255,.7); backdrop-filter:saturate(140%) blur(6px);
-    padding:3px 8px; border-radius:999px; border:1px solid rgba(0,0,0,.06);
+  
+  .xhs-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
   }
-
-  /* 左右气泡形状 + 小尖尖（方向区分） */
-  .c-bubble, .r-bubble{ position: relative; border-radius:14px; padding:10px 12px; border:1px solid transparent; }
-  .c-item.left  .c-bubble.parent::before,
-  .r-item.left  .r-bubble::before{
-    content:""; position:absolute; left:-6px; top:16px;
-    border-width:6px; border-style:solid;
-    border-color: transparent currentColor transparent transparent;
-    opacity:.18;
+  
+  .xhs-user-detail {
+    flex: 1;
   }
-  .c-item.right .c-bubble.parent::before,
-  .r-item.right .r-bubble::before{
-    content:""; position:absolute; right:-6px; top:16px;
-    border-width:6px; border-style:solid;
-    border-color: transparent transparent transparent currentColor;
-    opacity:.18;
+  
+  .xhs-username {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-black);
+    margin-bottom: 2px;
+    text-decoration: none;
   }
-
-  /* 让“查看剩余评论”独立成一行 */
-  details.c-more > summary { color:#ff2442; cursor:pointer; font-size:13px; }
+  .xhs-username:hover {
+    color: var(--xhs-red);
+  }
+  
+  .xhs-post-time {
+    font-size: 12px;
+    color: var(--text-light);
+  }
+  
+  .xhs-post-content {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-black);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  
+  /* ====== 评论区域 ====== */
+  .xhs-comments {
+    padding: 20px;
+  }
+  
+  .xhs-comments-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-black);
+  }
+  
+  .xhs-comments-count {
+    font-size: 14px;
+    color: var(--text-gray);
+    font-weight: normal;
+  }
+  
+  /* ====== 评论列表 ====== */
+  .xhs-comment-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .xhs-comment-item:last-child {
+    border-bottom: none;
+  }
+  
+  .xhs-comment-main {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  
+  .xhs-comment-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  
+  .xhs-comment-body {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .xhs-comment-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  
+  .xhs-comment-username {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-black);
+    text-decoration: none;
+  }
+  .xhs-comment-username:hover {
+    color: var(--xhs-red);
+  }
+  
+  .xhs-author-tag {
+    background: var(--xhs-red);
+    color: white;
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-weight: 500;
+  }
+  
+  .xhs-comment-time {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-left: auto;
+  }
+  
+  .xhs-comment-content {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-black);
+    margin-bottom: 8px;
+    word-break: break-word;
+  }
+  
+  .xhs-comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .xhs-comment-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    color: var(--text-light);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: none;
+  }
+  .xhs-comment-btn:hover {
+    color: var(--text-gray);
+  }
+  
+  /* ====== 回复列表 ====== */
+  .xhs-replies {
+    margin-top: 12px;
+    background: var(--bg-light);
+    border-radius: var(--radius-medium);
+    padding: 12px;
+    margin-left: 44px; /* 缩进对齐主评论内容 */
+  }
+  
+  .xhs-reply-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .xhs-reply-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  
+  .xhs-reply-content {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-black);
+    margin-bottom: 6px;
+  }
+  
+  .xhs-reply-mention {
+    color: var(--xhs-red);
+    font-weight: 500;
+  }
+  
+  .xhs-reply-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .xhs-reply-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .xhs-reply-username {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-gray);
+    text-decoration: none;
+  }
+  .xhs-reply-username:hover {
+    color: var(--xhs-red);
+  }
+  
+  .xhs-reply-time {
+    font-size: 11px;
+    color: var(--text-light);
+  }
+  
+  .xhs-show-more-replies {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--xhs-red);
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 8px;
+    padding: 4px 8px;
+    border-radius: var(--radius-small);
+    transition: background-color 0.2s;
+    border: none;
+    background: none;
+    list-style: none;
+  }
+  .xhs-show-more-replies:hover {
+    background: var(--xhs-red-light);
+  }
+  
+  /* 展开后隐藏summary */
+  details[open] > summary.xhs-show-more-replies {
+    display: none;
+  }
+  
+  /* 点赞按钮状态 */
+  .xhs-comment-btn.liked {
+    color: var(--xhs-red) !important;
+  }
+  
+  /* ====== 评论表单 ====== */
+  .xhs-comment-form {
+    margin-top: 20px;
+    padding: 16px;
+    background: var(--bg-light);
+    border-radius: var(--radius-medium);
+  }
+  
+  .xhs-form-header {
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-black);
+  }
+  
+  .xhs-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-medium);
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .xhs-textarea:focus {
+    border-color: var(--xhs-red);
+  }
+  
+  .xhs-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+    gap: 8px;
+  }
+  
+  .xhs-btn {
+    padding: 8px 16px;
+    border-radius: var(--radius-medium);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  
+  .xhs-btn-primary {
+    background: var(--xhs-red);
+    color: white;
+  }
+  .xhs-btn-primary:hover {
+    background: var(--xhs-red-hover);
+  }
+  
+  /* ====== 空状态 ====== */
+  .xhs-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-light);
+  }
+  
+  .xhs-empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
 </style>
 
-<div class="feed-hero">
-  <div>
+<div class="xhs-container">
+  <!-- 头部 -->
+  <div class="xhs-header">
     <h1>广场</h1>
-    <div class="subtle">大家的最新动态（最多显示 50 条）。</div>
+    <p>发现精彩内容，分享生活点滴</p>
   </div>
-  <a class="btn ghost" href="{{ url_for('main.me') }}">我的 →</a>
-</div>
-
-<div>
+  
+  <!-- 帖子列表 -->
   {% if posts %}
     {% for p in posts %}
       {% set author_name = (p.nickname or p.username) %}
-      {% set post_border = name_color(author_name) %}
+      {% set author_color = name_color(author_name) %}
       {% set avatar_bg = name_tint(author_name) %}
-      {% set avatar_fg = name_color(author_name) %}
-
+      
       {% set tops = comments_top_map.get(p.id, []) %}
       {% set total = tops|length %}
-      {% set visible = tops[:2] %}
-      {% set hidden = tops[2:] %}
-      {% set remain = total - 2 if total > 2 else 0 %}
-
-      <!-- 用作者色给帖子卡片一个顶部边框/左侧条，强化辨识 -->
-      <div class="post-card" id="post-{{ p.id }}" style="border-top:3px solid {{ post_border }};">
-
-        {# 头图卡 —— 与作者色系呼应 #}
-        {% set author = p.nickname or p.username %}
-        {% set bg = name_tint(author) %}
-        {% set fg = name_color(author) %}
-
-        <div class="post-hero" style="background:linear-gradient(180deg, {{ bg }} 0%, #fff 100%);">
-          <span class="ph-accent" style="background: {{ fg }};"></span>
-          <span class="ph-id">#{{ p.id }}</span>
-
-          <div class="ph-top">
-            <div class="ph-ava avatar-ring" style="background: {{ bg }}; color: {{ fg }};" title="{{ author }}">
-              {{ author[:2]|upper }}
+      {% set visible = tops[:3] %}
+      {% set hidden = tops[3:] %}
+      
+      <div class="xhs-post">
+        <!-- 帖子头部 -->
+        <div class="xhs-post-header">
+          <div class="xhs-author-info">
+            <div class="xhs-avatar" style="background: {{ avatar_bg }};">
+              {{ author_name[:2]|upper }}
             </div>
-            <div class="name-wrap">
-              <div class="name-line">
-                <div class="name-primary">
-                  <a href="{{ url_for('main.user_posts', user_id=p.user_id) }}" title="{{ author }}">{{ author }}</a>
-                </div>
-                <span class="id-pill">#{{ p.id }}</span>
-              </div>
-              <div class="name-secondary">
-                <span>{{ p.created_at }}</span>
-                <span class="name-dot"></span>
-                <span>来自广场</span>
-              </div>
+            <div class="xhs-user-detail">
+              <a class="xhs-username" href="{{ url_for('main.user_posts', user_id=p.user_id) }}">{{ author_name }}</a>
+              <div class="xhs-post-time">{{ p.created_at }}</div>
             </div>
           </div>
-
-          <div class="ph-body">{{ p.content | e }}</div>
+          <div class="xhs-post-content">{{ p.content | e }}</div>
         </div>
-
-        <!-- 评论标题 + 数量 -->
-        <div class="c-head" style="display:flex;align-items:center;gap:8px;margin-top:12px;">
-          <strong style="font-size:14px">评论</strong>
-          <span class="c-count" style="font-size:12px;color:#666">{{ total }} 条</span>
-        </div>
-
-        {% if total == 0 %}
-          <div class="hint">还没有评论，来抢沙发吧～</div>
-        {% else %}
-          <!-- 顶层评论（默认 2 条） -->
-          <div class="c-list">
+        
+        <!-- 评论区 -->
+        <div class="xhs-comments">
+          <div class="xhs-comments-header">
+            评论
+            <span class="xhs-comments-count">{{ total }}</span>
+          </div>
+          
+          {% if total == 0 %}
+            <div class="xhs-empty">
+              <div class="xhs-empty-icon">💬</div>
+              <p>还没有评论，来抢沙发吧～</p>
+            </div>
+          {% else %}
+            <!-- 评论列表 -->
             {% for c in visible %}
               {% set is_owner = (c.user_id == p.user_id) %}
-              {% set floor_no = loop.index %}
-              {% set children = replies_map.get(c.id, []) %}
               {% set cname = (c.nickname or c.username) %}
               {% set c_bg = name_tint(cname) %}
-              {% set c_fg = name_color(cname) %}
-
-              <div class="c-item {{ 'left' if is_owner else 'right' }}" id="c-{{ c.id }}">
-                <div class="c-ava avatar-ring"
-                     style="background: {{ c_bg }}; color: {{ c_fg }};" title="{{ cname }}">
-                  {{ cname[:2]|upper }}
-                </div>
-
-                <!-- 父气泡：颜色跟随评论者 -->
-                <div class="c-bubble parent"
-                     style="background: {{ c_bg }}; border-color: {{ c_fg }}; color:#0f172a;">
-                  <div class="c-meta">
-                    <div class="name-wrap">
-                      <div class="name-line">
-                        <div class="name-primary">
-                          <a href="{{ url_for('main.user_posts', user_id=c.user_id) }}" title="{{ cname }}">{{ cname }}</a>
-                        </div>
-                        {% if is_owner %}<span class="tag-owner">楼主</span>{% endif %}
-                      </div>
-                      <div class="name-secondary">
-                        <span class="tag-floor">{{ floor_no }} 楼</span>
-                        <span class="name-dot"></span>
-                        <span>{{ c.created_at }}</span>
-                      </div>
-                    </div>
-                    <div>
-                      <a class="reply-link js-reply"
-                         href="#cform-{{ p.id }}"
-                         data-post="{{ p.id }}"
-                         data-cid="{{ c.id }}"
-                         data-name="{{ cname }}">回复</a>
-                    </div>
+              {% set children = replies_map.get(c.id, []) %}
+              
+              <div class="xhs-comment-item">
+                <div class="xhs-comment-main">
+                  <div class="xhs-comment-avatar" style="background: {{ c_bg }};">
+                    {{ cname[:2]|upper }}
                   </div>
-
-                  <!-- 父评论正文（可折叠） -->
-                  <div class="c-text clamped">{{ c.content | e }}</div>
-                  <div class="c-text-toggle">展开</div>
-
-                  {# 子回复区：超过 3 条才折叠 #}
-                  {% if children %}
-                    {% set children_total = children|length %}
-                    {% set children_visible = children[:3] %}
-                    {% set children_hidden = children[3:] %}
-
-                    <div class="replies">
-                      {% for r in children_visible %}
-                        {% set r_is_owner = (r.user_id == p.user_id) %}
-                        {% set rname = (r.nickname or r.username) %}
-                        {% set r_bg = name_tint(rname) %}
-                        {% set r_fg = name_color(rname) %}
-                        {% set pname = (r.parent_nickname or r.parent_username) %}
-                        <div class="r-item {{ 'left' if r_is_owner else 'right' }}">
-                          <div class="r-ava avatar-ring"
-                               style="background: {{ r_bg }}; color: {{ r_fg }};" title="{{ rname }}">
-                            {{ rname[:2]|upper }}
-                          </div>
-                          <div class="r-bubble"
-                               style="background: {{ r_bg }}; border-color: {{ r_fg }}; color:#0f172a;">
-                            <div class="r-meta">
-                              <div class="name-wrap">
-                                <div class="name-line">
-                                  <div class="name-primary">
-                                    <a href="{{ url_for('main.user_posts', user_id=r.user_id) }}" title="{{ rname }}">{{ rname }}</a>
-                                  </div>
-                                  {% if r_is_owner %}<span class="tag-owner">楼主</span>{% endif %}
-                                </div>
-                                <div class="name-secondary">
-                                  {% if r.parent_id %}
-                                    <span>回复</span>
-                                    <strong title="{{ pname or 'Ta' }}">{{ pname or 'Ta' }}</strong>
-                                    <span class="name-dot"></span>
-                                  {% endif %}
-                                  <span class="subtle">{{ r.created_at }}</span>
-                                </div>
-                              </div>
-                              <div>
-                                <a class="reply-link js-reply"
-                                   href="#cform-{{ p.id }}"
-                                   data-post="{{ p.id }}"
-                                   data-cid="{{ r.id }}"
-                                   data-name="{{ rname }}">回复</a>
-                              </div>
+                  
+                  <div class="xhs-comment-body">
+                    <div class="xhs-comment-header">
+                      <a class="xhs-comment-username" href="{{ url_for('main.user_posts', user_id=c.user_id) }}">{{ cname }}</a>
+                      {% if is_owner %}<span class="xhs-author-tag">作者</span>{% endif %}
+                      <div class="xhs-comment-time">{{ c.created_at }}</div>
+                    </div>
+                    
+                    <div class="xhs-comment-content">{{ c.content | e }}</div>
+                    
+                    <div class="xhs-comment-actions">
+                      <a class="xhs-comment-btn js-reply" href="#comment-form-{{ p.id }}" 
+                         data-post="{{ p.id }}" data-cid="{{ c.id }}" data-name="{{ cname }}">
+                        回复
+                      </a>
+                      <button class="xhs-comment-btn js-like {{ 'liked' if c.user_liked else '' }}" 
+                              data-comment-id="{{ c.id }}">
+                        点赞 <span class="like-count">{{ c.like_count if c.like_count > 0 else '' }}</span>
+                      </button>
+                    </div>
+                    
+                    <!-- 回复列表 -->
+                    {% if children %}
+                      {% set children_visible = children[:2] %}
+                      {% set children_hidden = children[2:] %}
+                      
+                      <div class="xhs-replies">
+                        {% for r in children_visible %}
+                          {% set r_is_owner = (r.user_id == p.user_id) %}
+                          {% set rname = (r.nickname or r.username) %}
+                          {% set parent_name = (r.parent_nickname or r.parent_username) %}
+                          
+                          <div class="xhs-reply-item">
+                            <div class="xhs-reply-content">
+                              <!-- 这里关键：检查内容是否已经包含@，避免重复显示 -->
+                              {% if r.parent_id and parent_name and not r.content.startswith('@') %}
+                                回复 <span class="xhs-reply-mention">@{{ parent_name }}</span>: {{ r.content | e }}
+                              {% else %}
+                                {{ r.content | e }}
+                              {% endif %}
                             </div>
-                            <div class="c-text clamped">{{ r.content | e }}</div>
-                            <div class="c-text-toggle">展开</div>
+                            <div class="xhs-reply-header">
+                              <div class="xhs-reply-user">
+                                <a class="xhs-reply-username" href="{{ url_for('main.user_posts', user_id=r.user_id) }}">{{ rname }}</a>
+                                {% if r_is_owner %}<span class="xhs-author-tag">作者</span>{% endif %}
+                                <div class="xhs-reply-time">{{ r.created_at }}</div>
+                              </div>
+                              <a class="xhs-comment-btn js-reply" href="#comment-form-{{ p.id }}" 
+                                 data-post="{{ p.id }}" data-cid="{{ r.id }}" data-name="{{ rname }}">
+                                回复
+                              </a>
+                            </div>
                           </div>
-                        </div>
-                      {% endfor %}
-
-                      {% if children_total > 3 %}
-                        <details class="r-more">
-                          <summary>查看剩余 {{ children_total - 3 }} 条回复</summary>
-                          <div class="r-more-list">
+                        {% endfor %}
+                        
+                        {% if children|length > 2 %}
+                          <details>
+                            <summary class="xhs-show-more-replies">
+                              查看其他{{ children|length - 2 }}条回复 ▼
+                            </summary>
+                            
                             {% for r in children_hidden %}
                               {% set r_is_owner = (r.user_id == p.user_id) %}
                               {% set rname = (r.nickname or r.username) %}
-                              {% set r_bg = name_tint(rname) %}
-                              {% set r_fg = name_color(rname) %}
-                              {% set pname = (r.parent_nickname or r.parent_username) %}
-                              <div class="r-item {{ 'left' if r_is_owner else 'right' }}">
-                                <div class="r-ava avatar-ring"
-                                     style="background: {{ r_bg }}; color: {{ r_fg }};" title="{{ rname }}">
-                                  {{ rname[:2]|upper }}
+                              {% set parent_name = (r.parent_nickname or r.parent_username) %}
+                              
+                              <div class="xhs-reply-item">
+                                <div class="xhs-reply-content">
+                                  {% if r.parent_id and parent_name and not r.content.startswith('@') %}
+                                    回复 <span class="xhs-reply-mention">@{{ parent_name }}</span>: {{ r.content | e }}
+                                  {% else %}
+                                    {{ r.content | e }}
+                                  {% endif %}
                                 </div>
-                                <div class="r-bubble"
-                                     style="background: {{ r_bg }}; border-color: {{ r_fg }}; color:#0f172a;">
-                                  <div class="r-meta">
-                                    <div class="name-wrap">
-                                      <div class="name-line">
-                                        <div class="name-primary">
-                                          <a href="{{ url_for('main.user_posts', user_id=r.user_id) }}" title="{{ rname }}">{{ rname }}</a>
-                                        </div>
-                                        {% if r_is_owner %}<span class="tag-owner">楼主</span>{% endif %}
-                                      </div>
-                                      <div class="name-secondary">
-                                        {% if r.parent_id %}
-                                          <span>回复</span>
-                                          <strong title="{{ pname or 'Ta' }}">{{ pname or 'Ta' }}</strong>
-                                          <span class="name-dot"></span>
-                                        {% endif %}
-                                        <span class="subtle">{{ r.created_at }}</span>
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <a class="reply-link js-reply"
-                                         href="#cform-{{ p.id }}"
-                                         data-post="{{ p.id }}"
-                                         data-cid="{{ r.id }}"
-                                         data-name="{{ rname }}">回复</a>
-                                    </div>
+                                <div class="xhs-reply-header">
+                                  <div class="xhs-reply-user">
+                                    <a class="xhs-reply-username" href="{{ url_for('main.user_posts', user_id=r.user_id) }}">{{ rname }}</a>
+                                    {% if r_is_owner %}<span class="xhs-author-tag">作者</span>{% endif %}
+                                    <div class="xhs-reply-time">{{ r.created_at }}</div>
                                   </div>
-                                  <div class="c-text clamped">{{ r.content | e }}</div>
-                                  <div class="c-text-toggle">展开</div>
+                                  <a class="xhs-comment-btn js-reply" href="#comment-form-{{ p.id }}" 
+                                     data-post="{{ p.id }}" data-cid="{{ r.id }}" data-name="{{ rname }}">
+                                    回复
+                                  </a>
                                 </div>
                               </div>
                             {% endfor %}
-                          </div>
-                        </details>
-                      {% endif %}
-                    </div>
-                  {% endif %}
+                          </details>
+                        {% endif %}
+                      </div>
+                    {% endif %}
+                  </div>
                 </div>
               </div>
             {% endfor %}
-          </div>
-
-          {% if remain > 0 %}
-          <!-- “查看剩余评论” 独立一行，位于顶层列表之后 -->
-          <div class="c-more-row">
-            <details class="c-more">
-              <summary>查看剩余 {{ remain }} 条评论</summary>
-              <div class="c-list">
+            
+            <!-- 展开更多评论 -->
+            {% if hidden %}
+              <details>
+                <summary class="xhs-show-more-replies" style="margin: 12px 0;">
+                  查看其他{{ hidden|length }}条评论 ▼
+                </summary>
+                
                 {% for c in hidden %}
                   {% set is_owner = (c.user_id == p.user_id) %}
-                  {% set floor_no = loop.index + 2 %}
-                  {% set children = replies_map.get(c.id, []) %}
                   {% set cname = (c.nickname or c.username) %}
                   {% set c_bg = name_tint(cname) %}
-                  {% set c_fg = name_color(cname) %}
-                  <div class="c-item {{ 'left' if is_owner else 'right' }}" id="c-{{ c.id }}">
-                    <div class="c-ava avatar-ring"
-                         style="background: {{ c_bg }}; color: {{ c_fg }};" title="{{ cname }}">
-                      {{ cname[:2]|upper }}
-                    </div>
-
-                    <div class="c-bubble parent"
-                         style="background: {{ c_bg }}; border-color: {{ c_fg }}; color:#0f172a;">
-                      <div class="c-meta">
-                        <div class="name-wrap">
-                          <div class="name-line">
-                            <div class="name-primary">
-                              <a href="{{ url_for('main.user_posts', user_id=c.user_id) }}" title="{{ cname }}">{{ cname }}</a>
-                            </div>
-                            {% if is_owner %}<span class="tag-owner">楼主</span>{% endif %}
-                          </div>
-                          <div class="name-secondary">
-                            <span class="tag-floor">{{ floor_no }} 楼</span>
-                            <span class="name-dot"></span>
-                            <span>{{ c.created_at }}</span>
-                          </div>
-                        </div>
-                        <div>
-                          <a class="reply-link js-reply"
-                             href="#cform-{{ p.id }}"
-                             data-post="{{ p.id }}"
-                             data-cid="{{ c.id }}"
-                             data-name="{{ cname }}">回复</a>
-                        </div>
+                  {% set children = replies_map.get(c.id, []) %}
+                  
+                  <div class="xhs-comment-item">
+                    <div class="xhs-comment-main">
+                      <div class="xhs-comment-avatar" style="background: {{ c_bg }};">
+                        {{ cname[:2]|upper }}
                       </div>
-
-                      <div class="c-text clamped">{{ c.content | e }}</div>
-                      <div class="c-text-toggle">展开</div>
-
-                      {% if children %}
-                        {% set children_total = children|length %}
-                        {% set children_visible = children[:3] %}
-                        {% set children_hidden = children[3:] %}
-                        <div class="replies">
-                          {% for r in children_visible %}
-                            {% set r_is_owner = (r.user_id == p.user_id) %}
-                            {% set rname = (r.nickname or r.username) %}
-                            {% set r_bg = name_tint(rname) %}
-                            {% set r_fg = name_color(rname) %}
-                            {% set pname = (r.parent_nickname or r.parent_username) %}
-                            <div class="r-item {{ 'left' if r_is_owner else 'right' }}">
-                              <div class="r-ava avatar-ring"
-                                   style="background: {{ r_bg }}; color: {{ r_fg }};" title="{{ rname }}">
-                                {{ rname[:2]|upper }}
-                              </div>
-                              <div class="r-bubble"
-                                   style="background: {{ r_bg }}; border-color: {{ r_fg }}; color:#0f172a;">
-                                <div class="r-meta">
-                                  <div class="name-wrap">
-                                    <div class="name-line">
-                                      <div class="name-primary">
-                                        <a href="{{ url_for('main.user_posts', user_id=r.user_id) }}" title="{{ rname }}">{{ rname }}</a>
-                                      </div>
-                                      {% if r_is_owner %}<span class="tag-owner">楼主</span>{% endif %}
-                                    </div>
-                                    <div class="name-secondary">
-                                      {% if r.parent_id %}
-                                        <span>回复</span>
-                                        <strong title="{{ pname or 'Ta' }}">{{ pname or 'Ta' }}</strong>
-                                        <span class="name-dot"></span>
-                                      {% endif %}
-                                      <span class="subtle">{{ r.created_at }}</span>
-                                    </div>
-                                  </div>
-                                  <div>
-                                    <a class="reply-link js-reply"
-                                       href="#cform-{{ p.id }}"
-                                       data-post="{{ p.id }}"
-                                       data-cid="{{ r.id }}"
-                                       data-name="{{ rname }}">回复</a>
-                                  </div>
+                      
+                      <div class="xhs-comment-body">
+                        <div class="xhs-comment-header">
+                          <a class="xhs-comment-username" href="{{ url_for('main.user_posts', user_id=c.user_id) }}">{{ cname }}</a>
+                          {% if is_owner %}<span class="xhs-author-tag">作者</span>{% endif %}
+                          <div class="xhs-comment-time">{{ c.created_at }}</div>
+                        </div>
+                        
+                        <div class="xhs-comment-content">{{ c.content | e }}</div>
+                        
+                        <div class="xhs-comment-actions">
+                          <a class="xhs-comment-btn js-reply" href="#comment-form-{{ p.id }}" 
+                             data-post="{{ p.id }}" data-cid="{{ c.id }}" data-name="{{ cname }}">
+                            回复
+                          </a>
+                          <button class="xhs-comment-btn js-like {{ 'liked' if c.user_liked else '' }}" 
+                                  data-comment-id="{{ c.id }}">
+                            点赞 <span class="like-count">{{ c.like_count if c.like_count > 0 else '' }}</span>
+                          </button>
+                        </div>
+                        
+                        <!-- 回复列表 -->
+                        {% if children %}
+                          {% set children_visible = children[:2] %}
+                          {% set children_hidden = children[2:] %}
+                          
+                          <div class="xhs-replies">
+                            {% for r in children_visible %}
+                              {% set r_is_owner = (r.user_id == p.user_id) %}
+                              {% set rname = (r.nickname or r.username) %}
+                              {% set parent_name = (r.parent_nickname or r.parent_username) %}
+                              
+                              <div class="xhs-reply-item">
+                                <div class="xhs-reply-content">
+                                  {% if r.parent_id and parent_name and not r.content.startswith('@') %}
+                                    回复 <span class="xhs-reply-mention">@{{ parent_name }}</span>: {{ r.content | e }}
+                                  {% else %}
+                                    {{ r.content | e }}
+                                  {% endif %}
                                 </div>
-                                <div class="c-text clamped">{{ r.content | e }}</div>
-                                <div class="c-text-toggle">展开</div>
+                                <div class="xhs-reply-header">
+                                  <div class="xhs-reply-user">
+                                    <a class="xhs-reply-username" href="{{ url_for('main.user_posts', user_id=r.user_id) }}">{{ rname }}</a>
+                                    {% if r_is_owner %}<span class="xhs-author-tag">作者</span>{% endif %}
+                                    <div class="xhs-reply-time">{{ r.created_at }}</div>
+                                  </div>
+                                  <a class="xhs-comment-btn js-reply" href="#comment-form-{{ p.id }}" 
+                                     data-post="{{ p.id }}" data-cid="{{ r.id }}" data-name="{{ rname }}">
+                                    回复
+                                  </a>
+                                </div>
                               </div>
-                            </div>
-                          {% endfor %}
-
-                          {% if children_total > 3 %}
-                            <details class="r-more">
-                              <summary>查看剩余 {{ children_total - 3 }} 条回复</summary>
-                              <div class="r-more-list">
+                            {% endfor %}
+                            
+                            {% if children|length > 2 %}
+                              <details>
+                                <summary class="xhs-show-more-replies">
+                                  查看其他{{ children|length - 2 }}条回复 ▼
+                                </summary>
+                                
                                 {% for r in children_hidden %}
                                   {% set r_is_owner = (r.user_id == p.user_id) %}
                                   {% set rname = (r.nickname or r.username) %}
-                                  {% set r_bg = name_tint(rname) %}
-                                  {% set r_fg = name_color(rname) %}
-                                  {% set pname = (r.parent_nickname or r.parent_username) %}
-                                  <div class="r-item {{ 'left' if r_is_owner else 'right' }}">
-                                    <div class="r-ava avatar-ring"
-                                         style="background: {{ r_bg }}; color: {{ r_fg }};" title="{{ rname }}">
-                                      {{ rname[:2]|upper }}
+                                  {% set parent_name = (r.parent_nickname or r.parent_username) %}
+                                  
+                                  <div class="xhs-reply-item">
+                                    <div class="xhs-reply-content">
+                                      {% if r.parent_id and parent_name and not r.content.startswith('@') %}
+                                        回复 <span class="xhs-reply-mention">@{{ parent_name }}</span>: {{ r.content | e }}
+                                      {% else %}
+                                        {{ r.content | e }}
+                                      {% endif %}
                                     </div>
-                                    <div class="r-bubble"
-                                         style="background: {{ r_bg }}; border-color: {{ r_fg }}; color:#0f172a;">
-                                      <div class="r-meta">
-                                        <div class="name-wrap">
-                                          <div class="name-line">
-                                            <div class="name-primary">
-                                              <a href="{{ url_for('main.user_posts', user_id=r.user_id) }}" title="{{ rname }}">{{ rname }}</a>
-                                            </div>
-                                            {% if r_is_owner %}<span class="tag-owner">楼主</span>{% endif %}
-                                          </div>
-                                          <div class="name-secondary">
-                                            {% if r.parent_id %}
-                                              <span>回复</span>
-                                              <strong title="{{ pname or 'Ta' }}">{{ pname or 'Ta' }}</strong>
-                                              <span class="name-dot"></span>
-                                            {% endif %}
-                                            <span class="subtle">{{ r.created_at }}</span>
-                                          </div>
-                                        </div>
-                                        <div>
-                                          <a class="reply-link js-reply"
-                                             href="#cform-{{ p.id }}"
-                                             data-post="{{ p.id }}"
-                                             data-cid="{{ r.id }}"
-                                             data-name="{{ rname }}">回复</a>
-                                        </div>
+                                    <div class="xhs-reply-header">
+                                      <div class="xhs-reply-user">
+                                        <a class="xhs-reply-username" href="{{ url_for('main.user_posts', user_id=r.user_id) }}">{{ rname }}</a>
+                                        {% if r_is_owner %}<span class="xhs-author-tag">作者</span>{% endif %}
+                                        <div class="xhs-reply-time">{{ r.created_at }}</div>
                                       </div>
-                                      <div class="c-text clamped">{{ r.content | e }}</div>
-                                      <div class="c-text-toggle">展开</div>
+                                      <a class="xhs-comment-btn js-reply" href="#comment-form-{{ p.id }}" 
+                                         data-post="{{ p.id }}" data-cid="{{ r.id }}" data-name="{{ rname }}">
+                                        回复
+                                      </a>
                                     </div>
                                   </div>
                                 {% endfor %}
-                              </div>
-                            </details>
-                          {% endif %}
-                        </div>
-                      {% endif %}
+                              </details>
+                            {% endif %}
+                          </div>
+                        {% endif %}
+                      </div>
                     </div>
                   </div>
                 {% endfor %}
-              </div>
-            </details>
-          </div>
+              </details>
+            {% endif %}
           {% endif %}
-        {% endif %}
-
-        <!-- 发表评论（楼主快捷回复 + 输入区） -->
-        {% if is_logged_in %}
-        <form id="cform-{{ p.id }}" class="comment-form" method="post" action="{{ url_for('main.comment', post_id=p.id) }}">
-          <div style="display:flex;align-items:center;justify-content:space-between">
-            <label class="subtle">写评论</label>
-            <div style="display:flex;gap:8px">
-              <a class="reply-pill js-reply"
-                 href="#cform-{{ p.id }}"
-                 data-post="{{ p.id }}"
-                 data-cid=""
-                 data-name="{{ author_name }}">回复楼主</a>
+          
+          <!-- 评论表单 -->
+          {% if is_logged_in %}
+            <form id="comment-form-{{ p.id }}" class="xhs-comment-form" method="post" action="{{ url_for('main.comment', post_id=p.id) }}">
+              <div class="xhs-form-header">写评论</div>
+              <textarea id="comment-input-{{ p.id }}" name="content" class="xhs-textarea" 
+                        placeholder="友善交流，分享你的想法..." maxlength="1000" required></textarea>
+              <input type="hidden" name="reply_to" id="reply-to-{{ p.id }}" value="">
+              <div class="xhs-form-actions">
+                <button type="submit" class="xhs-btn xhs-btn-primary">发布</button>
+              </div>
+            </form>
+          {% else %}
+            <div class="xhs-empty">
+              <p>登录后才可以评论哦～ <a href="{{ url_for('auth.login', next=request.full_path) }}" style="color: var(--xhs-red);">去登录</a></p>
             </div>
-          </div>
-          <textarea id="cinput-{{ p.id }}" name="content" maxlength="1000" placeholder="友善交流～" required></textarea>
-          <input type="hidden" name="reply_to" id="creply-{{ p.id }}" value="">
-          <div class="actions-right">
-            <button class="btn primary" type="submit">发布评论</button>
-          </div>
-        </form>
-        {% else %}
-        <div class="hint" style="margin-top:8px;">
-          登录后才可以评论～ <a href="{{ url_for('auth.login', next=request.full_path) }}">去登录</a>
+          {% endif %}
         </div>
-        {% endif %}
       </div>
     {% endfor %}
   {% else %}
-    <div class="hint">广场还没有内容，去 <a href="{{ url_for('main.me') }}">我的</a> 发一条吧！</div>
+    <div class="xhs-post">
+      <div class="xhs-empty">
+        <div class="xhs-empty-icon">✨</div>
+        <p>广场还没有内容</p>
+        <p><a href="{{ url_for('main.me') }}" style="color: var(--xhs-red);">去发帖</a> 成为第一个分享者吧！</p>
+      </div>
+    </div>
   {% endif %}
 </div>
 
-<!-- 点击“回复”自动填充 @昵称 + 设置 reply_to -->
+<!-- JavaScript交互 -->
 <script>
-  (function(){
-    function handleReplyClick(e){
-      e.preventDefault();
-      var a = e.currentTarget;
-      var pid = a.getAttribute('data-post');
-      var cid = a.getAttribute('data-cid');
-      var name = a.getAttribute('data-name') || '';
-      var form = document.getElementById('cform-' + pid);
-      var ta   = document.getElementById('cinput-' + pid);
-      var hid  = document.getElementById('creply-' + pid);
-      if(!form || !ta || !hid) return;
-      hid.value = cid ? cid : '';
-      var prefix = name ? ('@' + name + ' ') : '';
-      if(prefix && ta.value.indexOf(prefix) !== 0){
-        ta.value = prefix + ta.value.replace(/^@.*?\s+/, '');
+(function(){
+  // 回复功能
+  function handleReplyClick(e) {
+    e.preventDefault();
+    var link = e.currentTarget;
+    var postId = link.getAttribute('data-post');
+    var commentId = link.getAttribute('data-cid') || '';
+    var username = link.getAttribute('data-name') || '';
+    
+    var form = document.getElementById('comment-form-' + postId);
+    var textarea = document.getElementById('comment-input-' + postId);
+    var hiddenInput = document.getElementById('reply-to-' + postId);
+    
+    if (!form || !textarea || !hiddenInput) return;
+    
+    // 设置回复对象
+    hiddenInput.value = commentId;
+    
+    // 清空并设置新的@内容 (注意：这里不再自动添加@，让后端处理)
+    textarea.value = '';
+    textarea.placeholder = commentId ? `回复 @${username}...` : '友善交流，分享你的想法...';
+    
+    // 聚焦到输入框
+    textarea.focus();
+    
+    // 滚动到表单
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  
+  // 点赞功能
+  function handleLikeClick(e) {
+    e.preventDefault();
+    var button = e.currentTarget;
+    var commentId = button.getAttribute('data-comment-id');
+    
+    if (!commentId) return;
+    
+    // 防止重复点击
+    if (button.disabled) return;
+    button.disabled = true;
+    
+    fetch('/like/' + commentId, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
       }
-      ta.focus();
-      form.scrollIntoView({behavior:'smooth', block:'center'});
-    }
-    document.addEventListener('DOMContentLoaded', function(){
-      document.querySelectorAll('.js-reply').forEach(function(el){
-        el.addEventListener('click', handleReplyClick);
-      });
-    });
-  })();
-</script>
-
-<script>
-  (function(){
-    // 展开/收起正文
-    document.addEventListener('click', function(e){
-      if(e.target && e.target.classList.contains('c-text-toggle')){
-        var btn = e.target;
-        var txt = btn.previousElementSibling;
-        if(txt && txt.classList.contains('c-text')){
-          var clamped = txt.classList.toggle('clamped');
-          btn.textContent = clamped ? '展开' : '收起';
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // 更新按钮状态
+        if (data.liked) {
+          button.classList.add('liked');
+        } else {
+          button.classList.remove('liked');
         }
+        
+        // 更新点赞数
+        var countSpan = button.querySelector('.like-count');
+        countSpan.textContent = data.count > 0 ? data.count : '';
       }
+    })
+    .catch(error => {
+      console.error('点赞失败:', error);
+    })
+    .finally(() => {
+      button.disabled = false;
     });
-
-    // 只在需要时显示“展开”按钮
-    function setupClamp(root){
-      var scope = root || document;
-      var nodes = scope.querySelectorAll('.c-text.clamped');
-      nodes.forEach(function(txt){
-        var btn = txt.nextElementSibling;
-        if(!btn || !btn.classList.contains('c-text-toggle')) return;
-        txt.classList.add('clamped');
-        requestAnimationFrame(function(){
-          var need = txt.scrollHeight > txt.clientHeight + 1;
-          if(!need){
-            txt.classList.remove('clamped');
-            btn.style.display = 'none';
-          }else{
-            btn.style.display = '';
-            btn.textContent = '展开';
-          }
-        });
-      });
-    }
-
-    document.addEventListener('DOMContentLoaded', function(){ setupClamp(document); });
-    document.addEventListener('toggle', function(e){
-      if(e.target && (e.target.matches('details.c-more') || e.target.matches('details.r-more'))){
-        if(e.target.open){
-          setTimeout(function(){ setupClamp(e.target); }, 0);
-        }
-      }
+  }
+  
+  // 绑定回复按钮事件
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.js-reply').forEach(function(link) {
+      link.addEventListener('click', handleReplyClick);
     });
-  })();
+    
+    // 绑定点赞按钮事件
+    document.querySelectorAll('.js-like').forEach(function(button) {
+      button.addEventListener('click', handleLikeClick);
+    });
+  });
+})();
 </script>
 
 {% endblock %}

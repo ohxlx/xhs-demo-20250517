@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, session, request
+from flask import Blueprint, render_template, redirect, url_for, flash, session, request, jsonify
 from functools import wraps
 import pymysql
 from .db import get_conn
@@ -95,12 +95,20 @@ def feed():
 
             cur.execute(f"""
                 SELECT c.id, c.post_id, c.user_id, c.parent_id, c.content, c.created_at,
-                       u.username, u.nickname
+                       u.username, u.nickname,
+                       COALESCE(like_counts.count, 0) as like_count,
+                       CASE WHEN user_likes.comment_id IS NOT NULL THEN 1 ELSE 0 END as user_liked
                 FROM comments c
                 JOIN users u ON u.id = c.user_id
+                LEFT JOIN (
+                    SELECT comment_id, COUNT(*) as count 
+                    FROM comment_likes 
+                    GROUP BY comment_id
+                ) like_counts ON like_counts.comment_id = c.id
+                LEFT JOIN comment_likes user_likes ON user_likes.comment_id = c.id AND user_likes.user_id = %s
                 WHERE c.post_id IN {in_clause}
                 ORDER BY c.created_at ASC
-            """)
+            """, (session.get("uid") or 0,))
             all_comments = cur.fetchall()
 
             # 3) 按 post 分桶，并建立 id -> comment 映射，便于回溯父链
@@ -187,6 +195,17 @@ def comment(post_id: int):
         return redirect(url_for("main.feed") + f"#post-{post_id}")
     if len(content) > 1000:
         flash("评论过长（最多1000字）。", "error")
+        return redirect(url_for("main.feed") + f"#post-{post_id}")
+
+    # 小红书风格：清理掉用户输入中的@前缀，让前端统一处理显示
+    # 移除开头的@用户名格式，存储纯净的回复内容
+    import re
+    content = re.sub(r'^@[^\s]+\s*[：:]\s*', '', content)
+    content = re.sub(r'^@[^\s]+\s+', '', content)
+    content = content.strip()
+
+    if not content:
+        flash("评论内容不能为空。", "error")
         return redirect(url_for("main.feed") + f"#post-{post_id}")
 
     try:
@@ -313,3 +332,65 @@ def delete_post(post_id: int):
     except Exception as e:
         flash(f"删除失败：{e}", "error")
     return redirect(url_for("main.me"))
+
+# —— 点赞功能 ——
+@bp.route("/like/<int:comment_id>", methods=["POST"])
+@login_required
+def like_comment(comment_id: int):
+    """切换评论的点赞状态"""
+    try:
+        with get_conn().cursor(pymysql.cursors.DictCursor) as cur:
+            # 检查评论是否存在
+            cur.execute("SELECT id, post_id FROM comments WHERE id=%s", (comment_id,))
+            comment = cur.fetchone()
+            if not comment:
+                return {"success": False, "message": "评论不存在"}, 404
+            
+            # 检查用户是否已经点赞
+            cur.execute("SELECT id FROM comment_likes WHERE comment_id=%s AND user_id=%s", 
+                       (comment_id, session["uid"]))
+            existing_like = cur.fetchone()
+            
+            if existing_like:
+                # 取消点赞
+                cur.execute("DELETE FROM comment_likes WHERE comment_id=%s AND user_id=%s", 
+                           (comment_id, session["uid"]))
+                liked = False
+            else:
+                # 添加点赞
+                cur.execute("INSERT INTO comment_likes (comment_id, user_id) VALUES (%s, %s)", 
+                           (comment_id, session["uid"]))
+                liked = True
+            
+            # 获取新的点赞数
+            cur.execute("SELECT COUNT(*) as count FROM comment_likes WHERE comment_id=%s", (comment_id,))
+            like_count = cur.fetchone()["count"]
+            
+            return jsonify({"success": True, "liked": liked, "count": like_count})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+
+# —— 管理功能 ——
+@bp.route("/admin/init-likes-table", methods=["GET"])
+def init_likes_table():
+    """初始化点赞表（临时管理接口）"""
+    try:
+        from .db import get_conn
+        with get_conn().cursor() as cur:
+            create_sql = """
+            CREATE TABLE IF NOT EXISTS comment_likes (
+                id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                comment_id BIGINT NOT NULL,
+                user_id BIGINT NOT NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY uk_comment_user (comment_id, user_id),
+                INDEX idx_comment_likes (comment_id),
+                INDEX idx_user_likes (user_id),
+                CONSTRAINT fk_comment_likes_comment FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE,
+                CONSTRAINT fk_comment_likes_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            """
+            cur.execute(create_sql)
+            return jsonify({"success": True, "message": "comment_likes table created successfully"})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
