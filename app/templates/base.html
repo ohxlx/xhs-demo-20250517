@@ -9,22 +9,135 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="nav">
-        <a href="{{ url_for('main.feed') }}">广场</a>
-      <a href="{{ url_for('auth.register') }}">注册</a>
-      <a href="{{ url_for('auth.login') }}">登录</a>
-      <a href="{{ url_for('main.me') }}">我的</a>
-    </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
-        {% for cat, msg in messages %}
-          <div class="{{ 'ok' if cat=='success' else 'err' }}">{{ msg }}</div>
-        {% endfor %}
+        <div class="xhs-flash-container">
+          {% for cat, msg in messages %}
+            <div class="xhs-flash xhs-flash-{{ cat }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
       {% endif %}
     {% endwith %}
 
     {% block content %}{% endblock %}
+    
+    <!-- 小红书风格底部导航 -->
+    <div class="xhs-bottom-nav">
+      <a href="{{ url_for('main.feed') }}" class="xhs-nav-item {{ 'active' if request.endpoint == 'main.feed' else '' }}">
+        <div class="xhs-nav-icon">🔍</div>
+        <div class="xhs-nav-label">发现</div>
+      </a>
+      {% if session.get('uid') %}
+        <a href="{{ url_for('main.me') }}" class="xhs-nav-item {{ 'active' if request.endpoint == 'main.me' else '' }}">
+          <div class="xhs-nav-icon">👤</div>
+          <div class="xhs-nav-label">我</div>
+        </a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="xhs-nav-item">
+          <div class="xhs-nav-icon">🔑</div>
+          <div class="xhs-nav-label">登录</div>
+        </a>
+      {% endif %}
+    </div>
   </div>
+
+<style>
+/* 小红书风格底部导航 */
+.xhs-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-top: 1px solid #eee;
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+  z-index: 1000;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.xhs-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: #666;
+  padding: 4px 40px;
+  transition: color 0.2s;
+  min-width: 60px;
+}
+
+.xhs-nav-item:hover,
+.xhs-nav-item.active {
+  color: #fe2c54;
+}
+
+.xhs-nav-icon {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.xhs-nav-label {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* 为底部导航留出空间 */
+body {
+  padding-bottom: 60px;
+}
+
+/* 小红书风格Flash消息 */
+.xhs-flash-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.xhs-flash {
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 20px;
+  font-size: 14px;
+  margin-bottom: 8px;
+  opacity: 0;
+  animation: xhs-flash-show 3s ease-in-out forwards;
+  text-align: center;
+  min-width: 200px;
+}
+
+.xhs-flash-success {
+  background: rgba(254, 44, 84, 0.9);
+}
+
+.xhs-flash-error {
+  background: rgba(255, 71, 87, 0.9);
+}
+
+.xhs-flash-info {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+@keyframes xhs-flash-show {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.9);
+  }
+  15%, 85% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.9);
+  }
+}
+</style>
 </body>
 </html>

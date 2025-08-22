@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+{% block title %}小红书 · 广场{% endblock %}
+{% block content %}
+
+<style>
+  /* ====== 小红书风格全局设计变量 ====== */
+  :root {
+    --xhs-red: #fe2c54;
+    --xhs-red-hover: #e02847;
+    --xhs-red-light: #fff5f6;
+    --text-black: #333333;
+    --text-gray: #666666;
+    --text-light: #999999;
+    --bg-white: #ffffff;
+    --bg-light: #fafafa;
+    --border-light: #eeeeee;
+    --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --radius-small: 4px;
+    --radius-medium: 8px;
+    --radius-large: 12px;
+  }
+
+  body {
+    background: var(--bg-light);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  
+  .xhs-container {
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  
+  .xhs-header {
+    background: linear-gradient(135deg, #fe2c54 0%, #ff6b6b 100%);
+    color: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: var(--radius-large);
+    text-align: center;
+  }
+  
+  .xhs-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  
+  .xhs-header p {
+    margin: 8px 0 0;
+    opacity: 0.9;
+    font-size: 14px;
+  }
+
+  /* 分页导航 */
+  .xhs-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0;
+    padding: 16px;
+    background: var(--bg-white);
+    border-radius: var(--radius-medium);
+    box-shadow: var(--shadow-light);
+  }
+
+  .xhs-pagination a, .xhs-pagination span {
+    padding: 8px 12px;
+    border-radius: var(--radius-small);
+    text-decoration: none;
+    color: var(--text-gray);
+    transition: all 0.2s;
+  }
+
+  .xhs-pagination a:hover {
+    background: var(--xhs-red-light);
+    color: var(--xhs-red);
+  }
+
+  .xhs-pagination .current {
+    background: var(--xhs-red);
+    color: white;
+    font-weight: 600;
+  }
+
+  .xhs-pagination .disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* 帖子卡片 */
+  .xhs-post {
+    background: var(--bg-white);
+    border-radius: var(--radius-large);
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  
+  .xhs-post-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  
+  .xhs-author-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .xhs-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  
+  .xhs-user-detail {
+    flex: 1;
+  }
+  
+  .xhs-username {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-black);
+    margin-bottom: 2px;
+    text-decoration: none;
+  }
+  .xhs-username:hover {
+    color: var(--xhs-red);
+  }
+  
+  .xhs-post-time {
+    font-size: 12px;
+    color: var(--text-light);
+  }
+  
+  .xhs-post-content {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-black);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* 评论区域 */
+  .xhs-comments {
+    padding: 20px;
+  }
+  
+  .xhs-comments-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-black);
+  }
+  
+  .xhs-comments-count {
+    font-size: 14px;
+    color: var(--text-gray);
+    font-weight: normal;
+  }
+
+  /* 骨架屏 */
+  .xhs-skeleton {
+    animation: skeleton-loading 1s linear infinite alternate;
+  }
+
+  @keyframes skeleton-loading {
+    0% { opacity: 1; }
+    100% { opacity: 0.4; }
+  }
+
+  .xhs-skeleton-post {
+    height: 200px;
+    background: var(--border-light);
+    border-radius: var(--radius-medium);
+    margin-bottom: 16px;
+  }
+
+  .xhs-loading {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-light);
+  }
+
+  /* 加载更多按钮 */
+  .xhs-load-more {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: var(--bg-light);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-medium);
+    color: var(--text-gray);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .xhs-load-more:hover {
+    background: var(--xhs-red-light);
+    color: var(--xhs-red);
+    border-color: var(--xhs-red);
+  }
+
+  .xhs-load-more.loading {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+</style>
+
+<div class="xhs-container">
+  <!-- 头部 -->
+  <div class="xhs-header">
+    <h1>广场</h1>
+    <p>发现精彩内容，分享生活点滴</p>
+  </div>
+
+  <!-- 分页导航 -->
+  {% if total_pages > 1 %}
+  <div class="xhs-pagination">
+    {% if has_prev %}
+      <a href="{{ url_for('main.feed', page=prev_page) }}">&laquo; 上一页</a>
+    {% else %}
+      <span class="disabled">&laquo; 上一页</span>
+    {% endif %}
+    
+    <span>第 {{ current_page }} / {{ total_pages }} 页</span>
+    
+    {% if has_next %}
+      <a href="{{ url_for('main.feed', page=next_page) }}">下一页 &raquo;</a>
+    {% else %}
+      <span class="disabled">下一页 &raquo;</span>
+    {% endif %}
+  </div>
+  {% endif %}
+  
+  <!-- 帖子列表 -->
+  {% if posts %}
+    {% for p in posts %}
+      {% set author_name = (p.nickname or p.username) %}
+      {% set avatar_bg = name_tint(author_name) %}
+      {% set comments_data = comments_summary.get(p.id, {'comments': [], 'total': 0}) %}
+      
+      <div class="xhs-post" id="post-{{ p.id }}">
+        <!-- 帖子头部 -->
+        <div class="xhs-post-header">
+          <div class="xhs-author-info">
+            <div class="xhs-avatar" style="background: {{ avatar_bg }};">
+              {{ author_name[:2]|upper }}
+            </div>
+            <div class="xhs-user-detail">
+              {% if p.user_id == session.get('uid') %}
+                <a class="xhs-username" href="{{ url_for('main.me') }}">{{ author_name }}</a>
+              {% else %}
+                <a class="xhs-username" href="{{ url_for('main.user_profile', user_id=p.user_id) }}">{{ author_name }}</a>
+              {% endif %}
+              <div class="xhs-post-time">{{ p.created_at }}</div>
+            </div>
+          </div>
+          <div class="xhs-post-content">{{ p.content | e }}</div>
+        </div>
+        
+        <!-- 评论预览区 -->
+        <div class="xhs-comments">
+          <div class="xhs-comments-header">
+            评论
+            <span class="xhs-comments-count">{{ comments_data.total }}</span>
+          </div>
+          
+          {% if comments_data.total == 0 %}
+            <div class="xhs-loading">
+              <p>还没有评论，来抢沙发吧～</p>
+            </div>
+          {% else %}
+            <!-- 预览评论（前3条） -->
+            <div id="comments-{{ p.id }}">
+              {% for c in comments_data.comments %}
+                {% set cname = (c.nickname or c.username) %}
+                {% set c_bg = name_tint(cname) %}
+                <div class="comment-item" style="padding: 12px 0; border-bottom: 1px solid var(--border-light);">
+                  <div style="display: flex; gap: 12px;">
+                    <div class="xhs-avatar" style="width: 32px; height: 32px; font-size: 12px; background: {{ c_bg }};">
+                      {{ cname[:2]|upper }}
+                    </div>
+                    <div style="flex: 1;">
+                      <div style="display: flex; gap: 8px; margin-bottom: 6px;">
+                        {% if c.user_id == session.get('uid') %}
+                          <a href="{{ url_for('main.me') }}" style="font-size: 13px; font-weight: 600; color: var(--text-black); text-decoration: none;">{{ cname }}</a>
+                        {% else %}
+                          <a href="{{ url_for('main.user_profile', user_id=c.user_id) }}" style="font-size: 13px; font-weight: 600; color: var(--text-black); text-decoration: none;">{{ cname }}</a>
+                        {% endif %}
+                        <span style="font-size: 12px; color: var(--text-light);">{{ c.created_at }}</span>
+                      </div>
+                      <div style="font-size: 14px; color: var(--text-black); margin-bottom: 8px;">{{ c.content | e }}</div>
+                      
+                      <!-- 简化的回复预览 -->
+                      {% if c.replies %}
+                        {% for r in c.replies[:2] %}
+                          {% set rname = (r.nickname or r.username) %}
+                          <div style="background: var(--bg-light); padding: 8px; border-radius: 6px; margin-bottom: 4px; font-size: 13px;">
+                            <span style="font-weight: 500; color: var(--text-gray);">{{ rname }}：</span>{{ r.content | e }}
+                          </div>
+                        {% endfor %}
+                        {% if c.replies|length > 2 %}
+                          <button class="xhs-load-more load-replies" data-comment-id="{{ c.id }}" style="margin-top: 4px; font-size: 12px; padding: 4px 8px;">
+                            查看更多回复 ({{ c.replies|length - 2 }}条)
+                          </button>
+                        {% endif %}
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            
+            <!-- 加载更多评论按钮 -->
+            {% if comments_data.total > 3 %}
+              <button class="xhs-load-more load-comments" data-post-id="{{ p.id }}" data-page="1">
+                查看更多评论 (还有 {{ comments_data.total - 3 }} 条)
+              </button>
+            {% endif %}
+          {% endif %}
+          
+          <!-- 评论表单 -->
+          {% if is_logged_in %}
+            <form class="comment-form" method="post" action="{{ url_for('main.comment', post_id=p.id) }}" style="margin-top: 20px; padding: 16px; background: var(--bg-light); border-radius: 8px;">
+              <textarea name="content" placeholder="友善交流，分享你的想法..." style="width: 100%; min-height: 60px; padding: 8px; border: 1px solid var(--border-light); border-radius: 6px;" required></textarea>
+              <div style="margin-top: 8px; text-align: right;">
+                <button type="submit" style="padding: 6px 16px; background: var(--xhs-red); color: white; border: none; border-radius: 6px; cursor: pointer;">发布</button>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="xhs-post">
+      <div style="text-align: center; padding: 40px;">
+        <div style="font-size: 48px; margin-bottom: 16px;">✨</div>
+        <p>广场还没有内容</p>
+        <p><a href="{{ url_for('main.me') }}" style="color: var(--xhs-red);">去发帖</a> 成为第一个分享者吧！</p>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- 分页导航（底部） -->
+  {% if total_pages > 1 %}
+  <div class="xhs-pagination">
+    {% if has_prev %}
+      <a href="{{ url_for('main.feed', page=prev_page) }}">&laquo; 上一页</a>
+    {% else %}
+      <span class="disabled">&laquo; 上一页</span>
+    {% endif %}
+    
+    <span>第 {{ current_page }} / {{ total_pages }} 页</span>
+    
+    {% if has_next %}
+      <a href="{{ url_for('main.feed', page=next_page) }}">下一页 &raquo;</a>
+    {% else %}
+      <span class="disabled">下一页 &raquo;</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- JavaScript for lazy loading -->
+<script>
+(function() {
+  // 懒加载评论
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('load-comments')) {
+      const button = e.target;
+      const postId = button.getAttribute('data-post-id');
+      let page = parseInt(button.getAttribute('data-page')) + 1;
+      
+      button.classList.add('loading');
+      button.textContent = '加载中...';
+      
+      fetch(`/api/comments/${postId}?page=${page}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.comments.length > 0) {
+            const container = document.getElementById(`comments-${postId}`);
+            
+            data.comments.forEach(comment => {
+              const commentHtml = createCommentHTML(comment);
+              container.insertAdjacentHTML('beforeend', commentHtml);
+            });
+            
+            if (data.has_more) {
+              button.setAttribute('data-page', page);
+              button.textContent = `查看更多评论 (还有 ${data.total - container.children.length} 条)`;
+              button.classList.remove('loading');
+            } else {
+              button.remove();
+            }
+          } else {
+            button.remove();
+          }
+        })
+        .catch(error => {
+          console.error('加载评论失败:', error);
+          button.textContent = '加载失败，点击重试';
+          button.classList.remove('loading');
+        });
+    }
+    
+    // 懒加载回复
+    if (e.target.classList.contains('load-replies')) {
+      const button = e.target;
+      const commentId = button.getAttribute('data-comment-id');
+      
+      button.classList.add('loading');
+      button.textContent = '加载中...';
+      
+      fetch(`/api/replies/${commentId}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.replies.length > 0) {
+            // 实现回复加载逻辑
+            button.textContent = `已加载 ${data.replies.length} 条回复`;
+          } else {
+            button.remove();
+          }
+        })
+        .catch(error => {
+          console.error('加载回复失败:', error);
+          button.textContent = '加载失败';
+        });
+    }
+  });
+
+  function createCommentHTML(comment) {
+    const avatar_bg = 'hsl(' + (hashCode(comment.username || comment.nickname) % 360) + ', 70%, 85%)';
+    const cname = comment.nickname || comment.username;
+    
+    return `
+      <div class="comment-item" style="padding: 12px 0; border-bottom: 1px solid var(--border-light);">
+        <div style="display: flex; gap: 12px;">
+          <div class="xhs-avatar" style="width: 32px; height: 32px; font-size: 12px; background: ${avatar_bg};">
+            ${cname.slice(0, 2).toUpperCase()}
+          </div>
+          <div style="flex: 1;">
+            <div style="display: flex; gap: 8px; margin-bottom: 6px;">
+              <span style="font-size: 13px; font-weight: 600; color: var(--text-black);">${cname}</span>
+              <span style="font-size: 12px; color: var(--text-light);">${comment.created_at}</span>
+            </div>
+            <div style="font-size: 14px; color: var(--text-black);">${comment.content}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function hashCode(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash;
+    }
+    return Math.abs(hash);
+  }
+})();
+</script>
+
+{% endblock %}

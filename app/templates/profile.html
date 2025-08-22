@@ -84,11 +84,34 @@
     flex-shrink: 0;
   }
   
+  .xhs-profile-title {
+    margin-bottom: 8px;
+  }
+  
   .xhs-profile-details h2 {
-    margin: 0 0 8px 0;
+    margin: 0 0 4px 0;
     font-size: 20px;
     font-weight: 600;
     color: var(--text-black);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .xhs-gender-badge {
+    font-size: 16px;
+    padding: 2px 6px;
+    background: var(--xhs-red-light);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .xhs-join-date {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 4px;
   }
   
   .xhs-profile-stats {
@@ -97,6 +120,57 @@
     gap: 16px;
     font-size: 14px;
     color: var(--text-gray);
+  }
+  
+  .xhs-stat-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .xhs-stat-number {
+    font-weight: 600;
+    color: var(--xhs-red);
+  }
+  
+  .xhs-profile-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
+  }
+  
+  /* 按钮样式 */
+  .xhs-btn {
+    padding: 8px 16px;
+    border-radius: var(--radius-medium);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .xhs-btn-follow {
+    background: var(--xhs-red);
+    color: white;
+  }
+  .xhs-btn-follow:hover {
+    background: var(--xhs-red-hover);
+  }
+  
+  .xhs-btn-following {
+    background: var(--bg-light);
+    color: var(--text-gray);
+    border: 1px solid var(--border-light);
+  }
+  .xhs-btn-following:hover {
+    background: #f0f0f0;
+    color: var(--text-black);
   }
   
   .xhs-stat-item {
@@ -256,25 +330,46 @@
     <div class="xhs-profile-main">
       <div class="xhs-profile-avatar">{{ avatar_text }}</div>
       <div class="xhs-profile-details">
-        <h2>{{ display }}</h2>
+        <div class="xhs-profile-title">
+          <h2>{{ display }}
+            {% if gender and gender != 'other' %}
+              <span class="xhs-gender-badge">{{ '♀️' if gender == 'female' else '♂️' }}</span>
+            {% endif %}
+          </h2>
+          {% if user_joined_date %}
+          <div class="xhs-join-date">{{ user_joined_date.strftime('%Y-%m') }} 加入</div>
+          {% endif %}
+        </div>
         <div class="xhs-profile-stats">
           <div class="xhs-stat-item">
             <span class="xhs-stat-number">{{ post_count }}</span>
             <span>篇笔记</span>
           </div>
-          {% if total_likes is defined %}
           <div class="xhs-stat-item">
-            <span class="xhs-stat-number">{{ total_likes }}</span>
+            <span class="xhs-stat-number">{{ total_likes or 0 }}</span>
             <span>获赞</span>
           </div>
-          {% endif %}
+          <div class="xhs-stat-item">
+            <span class="xhs-stat-number">{{ following_count or 0 }}</span>
+            <span>关注</span>
+          </div>
+          <div class="xhs-stat-item">
+            <span class="xhs-stat-number">{{ followers_count or 0 }}</span>
+            <span>粉丝</span>
+          </div>
         </div>
       </div>
     </div>
+    
+    <!-- 关注按钮 -->
     <div class="xhs-profile-actions">
-      <a class="xhs-btn xhs-btn-secondary" href="{{ url_for('main.feed') }}">
-        ← 返回广场
-      </a>
+      <button 
+        class="xhs-btn {% if is_following %}xhs-btn-following{% else %}xhs-btn-follow{% endif %}"
+        onclick="toggleFollow({{ profile_user_id }})"
+        id="follow-btn-{{ profile_user_id }}"
+      >
+        <span class="follow-text">{% if is_following %}已关注{% else %}+ 关注{% endif %}</span>
+      </button>
     </div>
   </div>
   
@@ -302,5 +397,50 @@
     {% endif %}
   </div>
 </div>
+
+<script>
+// 关注功能
+function toggleFollow(userId) {
+  const followBtn = document.getElementById('follow-btn-' + userId);
+  const followText = followBtn.querySelector('.follow-text');
+  
+  fetch('/follow/' + userId, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      // 更新按钮状态
+      if (data.is_following) {
+        followBtn.className = 'xhs-btn xhs-btn-following';
+        followText.textContent = '已关注';
+      } else {
+        followBtn.className = 'xhs-btn xhs-btn-follow';
+        followText.textContent = '+ 关注';
+      }
+      
+      // 更新统计数字
+      const followingCountElem = document.querySelector('.xhs-profile-stats .xhs-stat-item:nth-child(3) .xhs-stat-number');
+      const followersCountElem = document.querySelector('.xhs-profile-stats .xhs-stat-item:nth-child(4) .xhs-stat-number');
+      
+      if (followingCountElem && data.following_count !== undefined) {
+        followingCountElem.textContent = data.following_count;
+      }
+      if (followersCountElem && data.followers_count !== undefined) {
+        followersCountElem.textContent = data.followers_count;
+      }
+    } else {
+      alert(data.message || '操作失败');
+    }
+  })
+  .catch(error => {
+    console.error('关注操作失败:', error);
+    alert('网络错误，请稍后重试');
+  });
+}
+</script>
 
 {% endblock %}

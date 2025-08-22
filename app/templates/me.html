@@ -84,11 +84,199 @@
     flex-shrink: 0;
   }
   
+  .xhs-profile-title {
+    margin-bottom: 8px;
+  }
+  
   .xhs-profile-details h2 {
-    margin: 0 0 8px 0;
+    margin: 0 0 4px 0;
     font-size: 20px;
     font-weight: 600;
     color: var(--text-black);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .xhs-gender-badge {
+    font-size: 16px;
+    padding: 2px 6px;
+    background: var(--xhs-red-light);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .xhs-join-date {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 4px;
+  }
+  
+  /* 汉堡菜单按钮 */
+  .xhs-hamburger-menu {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+    background: var(--bg-white);
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .xhs-hamburger-menu:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(254, 44, 84, 0.2);
+  }
+  
+  .xhs-hamburger-icon {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .xhs-hamburger-icon span {
+    width: 20px;
+    height: 2px;
+    background: var(--xhs-red);
+    border-radius: 1px;
+    transition: all 0.3s;
+  }
+  
+  .xhs-hamburger-menu.active .xhs-hamburger-icon span:nth-child(1) {
+    transform: rotate(45deg) translate(6px, 6px);
+  }
+  
+  .xhs-hamburger-menu.active .xhs-hamburger-icon span:nth-child(2) {
+    opacity: 0;
+  }
+  
+  .xhs-hamburger-menu.active .xhs-hamburger-icon span:nth-child(3) {
+    transform: rotate(-45deg) translate(6px, -6px);
+  }
+  
+  /* 设置菜单弹窗 */
+  .xhs-settings-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .xhs-settings-overlay.show {
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  .xhs-settings-panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50vw;
+    height: 100vh;
+    background: var(--bg-white);
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .xhs-settings-overlay.show .xhs-settings-panel {
+    transform: translateX(0);
+  }
+  
+  .xhs-settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px;
+    border-bottom: 1px solid var(--border-light);
+    background: linear-gradient(135deg, var(--xhs-red) 0%, #ff6b6b 100%);
+    color: white;
+  }
+  
+  .xhs-settings-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  
+  .xhs-close-settings {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  
+  .xhs-close-settings:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  
+  .xhs-settings-content {
+    flex: 1;
+    padding: 24px;
+  }
+  
+  .xhs-settings-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border-radius: var(--radius-medium);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 8px;
+  }
+  
+  .xhs-settings-item:hover {
+    background: var(--xhs-red-light);
+    transform: translateX(4px);
+  }
+  
+  .xhs-settings-icon {
+    font-size: 24px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--bg-light);
+  }
+  
+  .xhs-settings-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-black);
+  }
+  
+  /* 响应式设计 */
+  @media (max-width: 768px) {
+    .xhs-settings-panel {
+      width: 80vw;
+    }
   }
   
   .xhs-profile-stats {
@@ -105,6 +293,18 @@
     gap: 4px;
   }
   
+  .xhs-clickable-stat {
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  
+  .xhs-clickable-stat:hover {
+    background: var(--xhs-red-light);
+    transform: translateY(-1px);
+  }
+  
   .xhs-stat-number {
     font-weight: 600;
     color: var(--xhs-red);
@@ -117,23 +317,128 @@
     border-top: 1px solid var(--border-light);
   }
   
-  /* 发布区域 */
-  .xhs-composer {
-    background: var(--bg-white);
-    border-radius: var(--radius-medium);
-    padding: 20px;
+  /* 创意发布区域 */
+  .xhs-create-post-container {
+    position: relative;
     margin-bottom: 20px;
-    box-shadow: var(--shadow-light);
   }
   
-  .xhs-composer h3 {
-    margin: 0 0 16px 0;
+  /* 浮动按钮 */
+  .xhs-fab-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  
+  .xhs-fab {
+    background: linear-gradient(135deg, var(--xhs-red) 0%, #ff6b6b 100%);
+    color: white;
+    border-radius: 50px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: var(--shadow-card);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .xhs-fab::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+  }
+  
+  .xhs-fab:hover::before {
+    left: 100%;
+  }
+  
+  .xhs-fab:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(254, 44, 84, 0.3);
+  }
+  
+  .xhs-fab:active {
+    transform: translateY(0) scale(0.98);
+  }
+  
+  .xhs-fab-icon {
+    font-size: 20px;
+    animation: sparkle 2s ease-in-out infinite;
+  }
+  
+  .xhs-fab-text {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  
+  @keyframes sparkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.1) rotate(5deg); }
+  }
+  
+  /* 发布面板 */
+  .xhs-create-panel {
+    background: var(--bg-white);
+    border-radius: var(--radius-medium);
+    padding: 0;
+    box-shadow: var(--shadow-card);
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .xhs-create-panel.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .xhs-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 20px 0 20px;
+    margin-bottom: 16px;
+  }
+  
+  .xhs-panel-header h3 {
+    margin: 0;
     color: var(--text-black);
     font-size: 18px;
     font-weight: 600;
   }
   
+  .xhs-close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--text-light);
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  
+  .xhs-close-btn:hover {
+    background: var(--bg-light);
+    color: var(--text-gray);
+  }
+  
   .xhs-composer-form {
+    padding: 0 20px 20px 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -208,62 +513,200 @@
     background: #ff3838;
   }
   
-  /* 内容列表 */
-  .xhs-section-title {
-    margin: 24px 0 16px 0;
-    color: var(--text-black);
-    font-size: 18px;
-    font-weight: 600;
+  /* 创意笔记网格布局 */
+  .xhs-notes-section {
+    margin-top: 24px;
   }
   
-  .xhs-posts-grid {
+  .xhs-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  
+  .xhs-section-title {
+    margin: 0;
+    color: var(--text-black);
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .xhs-section-title::before {
+    content: '📖';
+    font-size: 20px;
+  }
+  
+  .xhs-notes-stats {
+    color: var(--text-light);
+    font-size: 14px;
+    background: linear-gradient(135deg, var(--xhs-red-light), #fff5f7);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 500;
+    border: 1px solid rgba(254, 44, 84, 0.1);
+  }
+  
+  /* 创意瀑布流网格 */
+  .xhs-creative-grid {
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: start;
+  }
+  
+  @media (max-width: 768px) {
+    .xhs-creative-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+  
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .xhs-creative-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  @media (min-width: 1025px) {
+    .xhs-creative-grid {
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+  }
+  
+  /* 创意笔记卡片 */
+  .xhs-creative-card {
+    background: var(--bg-white);
+    border-radius: var(--radius-large);
+    overflow: hidden;
+    box-shadow: var(--shadow-light);
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    border: 1px solid transparent;
+  }
+  
+  .xhs-creative-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(254, 44, 84, 0.15);
+    border-color: var(--xhs-red);
+  }
+  
+  .xhs-card-header {
+    background: linear-gradient(135deg, var(--xhs-red) 0%, #ff6b6b 100%);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .xhs-card-id {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.9;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+  
+  .xhs-card-date {
+    font-size: 11px;
+    opacity: 0.8;
+  }
+  
+  .xhs-card-content {
+    padding: 16px 20px;
+    min-height: 80px;
+  }
+  
+  .xhs-content-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-black);
+    word-break: break-word;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .xhs-card-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--bg-light);
+    border-top: 1px solid var(--border-light);
+  }
+  
+  .xhs-stats-left {
+    display: flex;
     gap: 16px;
   }
   
-  .xhs-post-card {
-    background: var(--bg-white);
-    border-radius: var(--radius-medium);
-    overflow: hidden;
-    box-shadow: var(--shadow-light);
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  
-  .xhs-post-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card);
-  }
-  
-  .xhs-post-header {
-    padding: 16px 20px 0 20px;
+  .xhs-stat-item {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-  }
-  
-  .xhs-post-meta {
-    color: var(--text-light);
+    align-items: center;
+    gap: 4px;
     font-size: 12px;
-    line-height: 1.4;
+    color: var(--text-gray);
   }
   
-  .xhs-post-id {
+  .xhs-stat-icon {
+    font-size: 14px;
+  }
+  
+  .xhs-stat-number {
+    font-weight: 600;
     color: var(--xhs-red);
-    font-weight: 500;
   }
   
-  .xhs-post-content {
-    padding: 12px 20px 16px 20px;
-    color: var(--text-black);
-    font-size: 15px;
-    line-height: 1.6;
-    word-break: break-word;
+  .xhs-card-corner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 40px 40px 0;
+    border-color: transparent var(--xhs-red-light) transparent transparent;
+    opacity: 0.6;
   }
   
-  .xhs-post-actions {
-    padding: 0 20px 16px 20px;
-    display: flex;
-    justify-content: flex-end;
+  .xhs-creative-card:nth-child(3n+1) .xhs-card-header {
+    background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+  }
+  
+  .xhs-creative-card:nth-child(3n+2) .xhs-card-header {
+    background: linear-gradient(135deg, #5f27cd 0%, #a55eea 100%);
+  }
+  
+  .xhs-creative-card:nth-child(3n+3) .xhs-card-header {
+    background: linear-gradient(135deg, #00d2d3 0%, #54a0ff 100%);
+  }
+  
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @keyframes slideInUp {
+    from { 
+      opacity: 0;
+      transform: translateY(30px) scale(0.95);
+    }
+    to { 
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
   
   /* 空状态 */
@@ -327,7 +770,16 @@
     <div class="xhs-profile-main">
       <div class="xhs-profile-avatar">{{ avatar_text }}</div>
       <div class="xhs-profile-details">
-        <h2>{{ display }}</h2>
+        <div class="xhs-profile-title">
+          <h2>{{ display }}
+            {% if session.get('gender') and session.get('gender') != 'other' %}
+              <span class="xhs-gender-badge">{{ '♀️' if session.get('gender') == 'female' else '♂️' }}</span>
+            {% endif %}
+          </h2>
+          {% if user_joined_date %}
+          <div class="xhs-join-date">{{ user_joined_date.strftime('%Y-%m') }} 加入</div>
+          {% endif %}
+        </div>
         <div class="xhs-profile-stats">
           <div class="xhs-stat-item">
             <span class="xhs-stat-number">{{ post_count }}</span>
@@ -337,56 +789,127 @@
             <span class="xhs-stat-number">{{ total_likes }}</span>
             <span>获赞</span>
           </div>
+          <div class="xhs-stat-item xhs-clickable-stat" onclick="showFollowingList()">
+            <span class="xhs-stat-number">{{ following_count or 0 }}</span>
+            <span>关注</span>
+          </div>
+          <div class="xhs-stat-item xhs-clickable-stat" onclick="showFollowersList()">
+            <span class="xhs-stat-number">{{ followers_count or 0 }}</span>
+            <span>粉丝</span>
+          </div>
+          {% if user_age is defined and user_age > 0 %}
+          <div class="xhs-stat-item">
+            <span class="xhs-stat-number">{{ user_age }}</span>
+            <span>岁</span>
+          </div>
+          {% endif %}
         </div>
       </div>
     </div>
-    <div class="xhs-profile-actions">
-      <a class="xhs-btn xhs-btn-secondary" href="{{ url_for('main.feed') }}">
-        ← 返回广场
-      </a>
-      <form method="post" action="{{ url_for('auth.logout') }}" style="display: inline;">
-        <button class="xhs-btn xhs-btn-secondary" type="submit">退出登录</button>
+  </div>
+  
+  <!-- 汉堡菜单按钮 -->
+  <div class="xhs-hamburger-menu" id="hamburger-btn">
+    <div class="xhs-hamburger-icon">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+  
+  <!-- 设置菜单弹窗 -->
+  <div class="xhs-settings-overlay" id="settings-overlay">
+    <div class="xhs-settings-panel" id="settings-panel">
+      <div class="xhs-settings-header">
+        <h3>设置</h3>
+        <button class="xhs-close-settings" id="close-settings">×</button>
+      </div>
+      <div class="xhs-settings-content">
+        <div class="xhs-settings-item" onclick="document.getElementById('logout-form').submit()">
+          <div class="xhs-settings-icon">🚪</div>
+          <div class="xhs-settings-text">退出登录</div>
+        </div>
+        <div class="xhs-settings-item" id="about-item">
+          <div class="xhs-settings-icon">💫</div>
+          <div class="xhs-settings-text">关于</div>
+        </div>
+      </div>
+      
+      <!-- 隐藏的退出表单 -->
+      <form id="logout-form" method="post" action="{{ url_for('auth.logout') }}" style="display: none;">
       </form>
     </div>
   </div>
   
-  <!-- 发布区域 -->
-  <div class="xhs-composer">
-    <h3>✨ 分享新鲜事</h3>
-    <form class="xhs-composer-form" method="post" action="{{ url_for('main.create_post') }}">
-      <textarea 
-        name="content" 
-        class="xhs-textarea"
-        maxlength="2000" 
-        placeholder="记录美好生活，分享此刻的想法..." 
-        required
-      ></textarea>
-      <div class="xhs-form-actions">
-        <button class="xhs-btn xhs-btn-primary" type="submit">发布笔记</button>
+  <!-- 创意发布区域 -->
+  <div class="xhs-create-post-container">
+    <!-- 浮动发布按钮 -->
+    <div class="xhs-fab-container">
+      <div class="xhs-fab" id="create-fab" title="分享新鲜事">
+        <div class="xhs-fab-icon">✨</div>
+        <div class="xhs-fab-text">记录美好</div>
       </div>
-    </form>
+    </div>
+    
+    <!-- 展开的发布面板 -->
+    <div class="xhs-create-panel" id="create-panel" style="display: none;">
+      <div class="xhs-panel-header">
+        <h3>✨ 分享新鲜事</h3>
+        <button class="xhs-close-btn" id="close-panel" type="button">×</button>
+      </div>
+      <form class="xhs-composer-form" method="post" action="{{ url_for('main.create_post') }}">
+        <textarea 
+          name="content" 
+          class="xhs-textarea"
+          maxlength="2000" 
+          placeholder="记录美好生活，分享此刻的想法..." 
+          required
+          id="post-content"
+        ></textarea>
+        <div class="xhs-form-actions" id="post-actions">
+          <button class="xhs-btn xhs-btn-secondary" type="button" id="cancel-post">取消</button>
+          <button class="xhs-btn xhs-btn-primary" type="submit" id="submit-post">发布笔记</button>
+        </div>
+      </form>
+    </div>
   </div>
   
-  <!-- 我的笔记 -->
-  <h2 class="xhs-section-title">我的笔记</h2>
-  <div class="xhs-posts-grid">
+  <!-- 我的笔记 - 瀑布流布局 -->
+  <div class="xhs-notes-section">
+    <div class="xhs-section-header">
+      <h2 class="xhs-section-title">我的笔记</h2>
+    </div>
+    
     {% if posts %}
-      {% for p in posts %}
-        <div class="xhs-post-card" id="post-{{ p.id }}">
-          <div class="xhs-post-header">
-            <div class="xhs-post-meta">
-              <div class="xhs-post-id">#{{ p.id }}</div>
-              <div>{{ p.created_at }}</div>
+      <div class="xhs-creative-grid" id="notes-grid">
+        {% for p in posts %}
+          <div class="xhs-creative-card" data-post-id="{{ p.id }}" onclick="goToPostDetail({{ p.id }})" style="cursor: pointer;">
+            <div class="xhs-card-corner"></div>
+            <div class="xhs-card-header">
+              <div class="xhs-card-date">{{ p.created_at.strftime('%m-%d') }}</div>
+            </div>
+            <div class="xhs-card-content">
+              <div class="xhs-content-text">{{ p.content[:150] }}{% if p.content|length > 150 %}...{% endif %}</div>
+            </div>
+            <div class="xhs-card-stats">
+              <div class="xhs-stats-left">
+                <div class="xhs-stat-item">
+                  <span class="xhs-stat-icon">📊</span>
+                  <span class="xhs-stat-number">{{ p.views_count or 0 }}</span>
+                </div>
+                <div class="xhs-stat-item">
+                  <span class="xhs-stat-icon">💖</span>
+                  <span class="xhs-stat-number">{{ p.likes_count or 0 }}</span>
+                </div>
+                <div class="xhs-stat-item">
+                  <span class="xhs-stat-icon">💬</span>
+                  <span class="xhs-stat-number">{{ p.comments_count or 0 }}</span>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="xhs-post-content">{{ p.content | e }}</div>
-          <div class="xhs-post-actions">
-            <form method="post" action="{{ url_for('main.delete_post', post_id=p.id) }}" onsubmit="return confirm('确认删除这篇笔记吗？');">
-              <button class="xhs-btn-danger" type="submit">删除</button>
-            </form>
-          </div>
-        </div>
-      {% endfor %}
+        {% endfor %}
+      </div>
     {% else %}
       <div class="xhs-empty">
         <div class="xhs-empty-icon">📝</div>
@@ -395,6 +918,106 @@
       </div>
     {% endif %}
   </div>
+  
 </div>
+
+<script>
+// 全局函数定义 - 最重要的函数优先定义
+function goToPostDetail(postId) {
+  console.log('跳转到笔记详情，ID:', postId);
+  window.location.href = '/post/' + postId;
+}
+
+// 简单测试函数
+function testFunction() {
+  console.log('JavaScript正常工作');
+  alert('JavaScript正常工作');
+}
+
+// 其他全局函数
+function showFollowingList() {
+  alert('关注列表功能');
+}
+
+function showFollowersList() {
+  alert('粉丝列表功能');
+}
+
+function closeFollowModal() {
+  console.log('关闭模态框');
+}
+
+function goToUserProfile(username) {
+  alert('用户主页: ' + username);
+}
+
+// 页面加载完成后初始化基本功能
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('页面加载完成，JavaScript初始化');
+  
+  // 基础的记录美好按钮功能
+  const createFab = document.getElementById('create-fab');
+  const createPanel = document.getElementById('create-panel');
+  const closePanel = document.getElementById('close-panel');
+  
+  if (createFab && createPanel && closePanel) {
+    createFab.addEventListener('click', function() {
+      console.log('记录美好按钮被点击');
+      createFab.style.display = 'none';
+      createPanel.style.display = 'block';
+      createPanel.classList.add('show');
+    });
+    
+    closePanel.addEventListener('click', function() {
+      createPanel.classList.remove('show');
+      setTimeout(function() {
+        createPanel.style.display = 'none';
+        createFab.style.display = 'flex';
+      }, 300);
+    });
+  }
+  
+  // 笔记卡片点击事件
+  const noteCards = document.querySelectorAll('.xhs-creative-card[data-post-id]');
+  console.log('找到笔记卡片数量:', noteCards.length);
+  
+  noteCards.forEach(function(card) {
+    card.addEventListener('click', function() {
+      const postId = this.getAttribute('data-post-id');
+      console.log('笔记卡片被点击，postId:', postId);
+      goToPostDetail(postId);
+    });
+  });
+  
+  // 汉堡菜单功能
+  const hamburgerBtn = document.getElementById('hamburger-btn');
+  const settingsOverlay = document.getElementById('settings-overlay');
+  const closeSettings = document.getElementById('close-settings');
+  
+  if (hamburgerBtn && settingsOverlay && closeSettings) {
+    hamburgerBtn.addEventListener('click', function() {
+      console.log('汉堡菜单按钮被点击');
+      hamburgerBtn.classList.add('active');
+      settingsOverlay.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    });
+    
+    closeSettings.addEventListener('click', function() {
+      hamburgerBtn.classList.remove('active');
+      settingsOverlay.classList.remove('show');
+      document.body.style.overflow = '';
+    });
+    
+    // 点击遮罩关闭
+    settingsOverlay.addEventListener('click', function(e) {
+      if (e.target === settingsOverlay) {
+        hamburgerBtn.classList.remove('active');
+        settingsOverlay.classList.remove('show');
+        document.body.style.overflow = '';
+      }
+    });
+  }
+});
+</script>
 
 {% endblock %}

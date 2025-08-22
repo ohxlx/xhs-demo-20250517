@@ -8,7 +8,9 @@
       "Bash(powershell:*)",
       "Bash(wmic process where processid=31480 get commandline:*)",
       "Bash(curl:*)",
-      "Bash(taskkill:*)"
+      "Bash(taskkill:*)",
+      "Bash(git checkout:*)",
+      "Bash(grep:*)"
     ],
     "deny": [],
     "ask": []

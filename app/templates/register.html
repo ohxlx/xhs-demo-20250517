@@ -1,60 +1,457 @@
 {% extends "base.html" %}
 {% block title %}小红书 · 注册{% endblock %}
 {% block content %}
-<h1>创建你的账号</h1>
-<div class="sub">模拟小红书注册/登录，仅作学习演示用。</div>
 
-<form method="post" action="{{ url_for('auth.register') }}">
-  <div class="row">
-    <div>
-      <label>用户名（必填）</label>
-      <input name="username" maxlength="32" placeholder="如: xhs_user01" required>
-    </div>
-    <div>
-      <label>昵称</label>
-      <input name="nickname" maxlength="32" placeholder="给自己取个可爱的昵称">
-    </div>
-  </div>
-  <div class="row">
-    <div>
-      <label>手机号</label>
-      <input name="phone" maxlength="20" placeholder="可选，唯一">
-    </div>
-    <div>
-      <label>邮箱</label>
-      <input name="email" maxlength="100" placeholder="可选，唯一">
-    </div>
-  </div>
-  <div class="row">
-    <div>
-      <label>性别</label>
-      <select name="gender">
-        <option value="other">保密/其他</option>
-        <option value="female">女</option>
-        <option value="male">男</option>
-      </select>
-    </div>
-    <div>
-      <label>生日</label>
-      <input type="date" name="birthday" max="{{ now }}">
-    </div>
-  </div>
-  <div class="row">
-    <div>
-      <label>密码（必填）</label>
-      <input name="password" type="password" minlength="6" placeholder="至少6位" required>
-    </div>
-    <div>
-      <label>确认密码（必填）</label>
-      <input name="confirm" type="password" minlength="6" placeholder="再次输入" required>
-    </div>
-  </div>
+<style>
+  /* 小红书风格认证页面样式 */
+  :root {
+    --xhs-red: #fe2c54;
+    --xhs-red-hover: #e02847;
+    --xhs-red-light: #fff5f6;
+    --text-black: #333333;
+    --text-gray: #666666;
+    --text-light: #999999;
+    --bg-white: #ffffff;
+    --bg-light: #fafafa;
+    --border-light: #eeeeee;
+    --border-gray: #dddddd;
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.1);
+    --radius-large: 16px;
+    --radius-medium: 12px;
+  }
 
-  <label>
-    <input type="checkbox" name="agree" value="1"> 我已阅读并同意《用户协议》和《隐私政策》
-  </label>
-  <div class="hint">为演示用站点，请勿输入真实敏感信息。</div>
-  <button class="btn" type="submit">注册</button>
-  <div class="foot">已有账号？<a href="{{ url_for('auth.login') }}">去登录</a></div>
-</form>
+  body {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .xhs-auth-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .xhs-auth-card {
+    background: var(--bg-white);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow-card);
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+  }
+
+  .xhs-auth-logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .xhs-auth-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--xhs-red);
+    margin: 0 0 8px 0;
+  }
+
+  .xhs-auth-subtitle {
+    font-size: 14px;
+    color: var(--text-gray);
+    margin: 0;
+  }
+
+  .xhs-form-group {
+    margin-bottom: 20px;
+  }
+
+  .xhs-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .xhs-form-label {
+    display: block;
+    font-size: 14px;
+    color: var(--text-black);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .xhs-form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-medium);
+    font-size: 16px;
+    outline: none;
+    transition: all 0.2s;
+    background: var(--bg-white);
+    box-sizing: border-box;
+  }
+
+  .xhs-form-input:focus {
+    border-color: var(--xhs-red);
+    box-shadow: 0 0 0 3px var(--xhs-red-light);
+  }
+
+  .xhs-form-select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-medium);
+    font-size: 16px;
+    outline: none;
+    transition: all 0.2s;
+    background: var(--bg-white);
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+
+  .xhs-form-select:focus {
+    border-color: var(--xhs-red);
+    box-shadow: 0 0 0 3px var(--xhs-red-light);
+  }
+
+  .xhs-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius-medium);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .xhs-btn-primary {
+    background: var(--xhs-red);
+    color: white;
+  }
+
+  .xhs-btn-primary:hover:not(:disabled) {
+    background: var(--xhs-red-hover);
+    transform: translateY(-1px);
+  }
+
+  .xhs-btn-primary:disabled {
+    background: var(--text-light);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .xhs-btn-secondary {
+    background: var(--bg-light);
+    color: var(--text-gray);
+    border: 1px solid var(--border-gray);
+  }
+
+  .xhs-btn-secondary:hover {
+    background: var(--border-light);
+    color: var(--text-black);
+    text-decoration: none;
+  }
+
+  .xhs-auth-footer {
+    text-align: center;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .xhs-auth-link {
+    color: var(--xhs-red);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .xhs-auth-link:hover {
+    text-decoration: underline;
+  }
+
+  .xhs-toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .xhs-toast.show {
+    opacity: 1;
+  }
+
+  .xhs-loading {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 8px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* 密码显示/隐藏功能 */
+  .xhs-password-container {
+    position: relative;
+  }
+
+  .xhs-password-input {
+    padding-right: 45px;
+  }
+
+  .xhs-password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-light);
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    user-select: none;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .xhs-password-toggle:hover {
+    color: var(--text-gray);
+    background: var(--bg-light);
+  }
+
+  .xhs-password-toggle:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+
+  .eye-icon {
+    width: 18px;
+    height: 18px;
+    transition: all 0.2s;
+  }
+
+  .xhs-password-toggle.show-password .eye-open,
+  .xhs-password-toggle.show-password .eye-pupil {
+    display: none;
+  }
+
+  .xhs-password-toggle.show-password .eye-closed,
+  .xhs-password-toggle.show-password .eye-slash {
+    display: block;
+  }
+
+  /* 响应式设计 */
+  @media (max-width: 480px) {
+    .xhs-auth-card {
+      padding: 24px;
+      margin: 10px;
+    }
+    
+    .xhs-form-row {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+</style>
+
+<div class="xhs-auth-container">
+  <div class="xhs-auth-card">
+    <div class="xhs-auth-logo">
+      <h1 class="xhs-auth-title">加入小红书</h1>
+      <p class="xhs-auth-subtitle">记录美好生活</p>
+    </div>
+
+    <form id="register-form" method="post" action="{{ url_for('auth.register') }}">
+      <div class="xhs-form-group">
+        <label class="xhs-form-label">用户名</label>
+        <input name="username" class="xhs-form-input" maxlength="32" placeholder="请输入用户名" required>
+      </div>
+
+      <div class="xhs-form-group">
+        <label class="xhs-form-label">昵称</label>
+        <input name="nickname" class="xhs-form-input" maxlength="32" placeholder="给自己取个好听的昵称" required>
+      </div>
+
+      <div class="xhs-form-row">
+        <div class="xhs-form-group">
+          <label class="xhs-form-label">性别</label>
+          <select name="gender" class="xhs-form-select" required>
+            <option value="">请选择性别</option>
+            <option value="female">女</option>
+            <option value="male">男</option>
+            <option value="other">保密</option>
+          </select>
+        </div>
+        <div class="xhs-form-group">
+          <label class="xhs-form-label">生日</label>
+          <input type="date" name="birthday" class="xhs-form-input" max="{{ now }}">
+        </div>
+      </div>
+
+      <div class="xhs-form-group">
+        <label class="xhs-form-label">密码</label>
+        <div class="xhs-password-container">
+          <input name="password" type="password" class="xhs-form-input xhs-password-input" minlength="6" placeholder="至少6位字符" required>
+          <button type="button" class="xhs-password-toggle" tabindex="-1">
+            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path class="eye-open" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle class="eye-pupil" cx="12" cy="12" r="3"></circle>
+              <path class="eye-closed" d="M9.88 9.88a3 3 0 1 0 4.24 4.24m2.12-1.12C17.7 11.31 20 12 20 12s-4 8-11 8a14.85 14.85 0 0 1-5.34-1.28" style="display: none;"></path>
+              <line class="eye-slash" x1="4" y1="4" x2="20" y2="20" style="display: none;"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="xhs-form-group">
+        <label class="xhs-form-label">确认密码</label>
+        <div class="xhs-password-container">
+          <input name="confirm" type="password" class="xhs-form-input xhs-password-input" minlength="6" placeholder="再次输入密码" required>
+          <button type="button" class="xhs-password-toggle" tabindex="-1">
+            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path class="eye-open" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle class="eye-pupil" cx="12" cy="12" r="3"></circle>
+              <path class="eye-closed" d="M9.88 9.88a3 3 0 1 0 4.24 4.24m2.12-1.12C17.7 11.31 20 12 20 12s-4 8-11 8a14.85 14.85 0 0 1-5.34-1.28" style="display: none;"></path>
+              <line class="eye-slash" x1="4" y1="4" x2="20" y2="20" style="display: none;"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="xhs-btn xhs-btn-primary" type="submit" id="submit-btn">
+        开始我的小红书之旅
+      </button>
+    </form>
+
+    <div class="xhs-auth-footer">
+      <p style="color: var(--text-gray); font-size: 13px; margin: 0 0 16px 0;">
+        已有账号？<a href="{{ url_for('auth.login') }}" class="xhs-auth-link">立即登录</a>
+      </p>
+      <p style="color: var(--text-light); font-size: 12px; margin: 0;">
+        注册即表示同意用户协议和隐私政策
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // 小红书风格提示
+  function showToast(message, duration = 2500) {
+    var toast = document.createElement('div');
+    toast.className = 'xhs-toast';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => toast.classList.add('show'), 10);
+    
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => document.body.removeChild(toast), 300);
+    }, duration);
+  }
+
+  // 密码显示/隐藏功能
+  document.querySelectorAll('.xhs-password-toggle').forEach(function(toggle) {
+    toggle.addEventListener('click', function() {
+      var input = this.previousElementSibling;
+      if (input.type === 'password') {
+        input.type = 'text';
+        this.classList.add('show-password');
+      } else {
+        input.type = 'password';
+        this.classList.remove('show-password');
+      }
+    });
+  });
+
+  // 表单提交处理
+  document.getElementById('register-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    var submitBtn = document.getElementById('submit-btn');
+    var formData = new FormData(this);
+    
+    // 前端验证
+    var password = formData.get('password');
+    var confirm = formData.get('confirm');
+    var username = formData.get('username');
+    var nickname = formData.get('nickname');
+    var gender = formData.get('gender');
+    
+    if (!username.trim()) {
+      showToast('请输入用户名');
+      return;
+    }
+    if (!nickname.trim()) {
+      showToast('请输入昵称');
+      return;
+    }
+    if (!gender) {
+      showToast('请选择性别');
+      return;
+    }
+    if (password.length < 6) {
+      showToast('密码至少需要6位字符');
+      return;
+    }
+    if (password !== confirm) {
+      showToast('两次输入的密码不一致');
+      return;
+    }
+    
+    // 提交状态
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="xhs-loading"></span>注册中...';
+    
+    fetch(this.action, {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        showToast(data.message);
+        setTimeout(() => {
+          window.location.href = data.redirect;
+        }, 1000);
+      } else {
+        showToast(data.message);
+        submitBtn.disabled = false;
+        submitBtn.textContent = '开始我的小红书之旅';
+      }
+    })
+    .catch(error => {
+      showToast('注册失败，请稍后重试');
+      submitBtn.disabled = false;
+      submitBtn.textContent = '开始我的小红书之旅';
+    });
+  });
+})();
+</script>
+
 {% endblock %}

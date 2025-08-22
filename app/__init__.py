@@ -5,6 +5,9 @@ from .db import init_db
 def create_app():
     app = Flask(__name__, static_folder="static", template_folder="templates")
     app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET", "change-this-to-a-random-secret")
+    
+    # 设置编码以处理中文
+    app.config['JSON_AS_ASCII'] = False
 
     # 注册蓝图
     from .auth import bp as auth_bp

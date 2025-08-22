@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>功能测试页面</title>
+</head>
+<body>
+    <h1>功能测试</h1>
+    
+    <!-- 测试发布功能 -->
+    <div style="margin: 20px;">
+        <h2>发布测试</h2>
+        <button onclick="testClick()" style="padding: 10px; background: red; color: white;">测试点击</button>
+        
+        <div id="test-panel" style="display: none; margin-top: 20px; padding: 20px; border: 1px solid black;">
+            <h3>发布面板</h3>
+            <form method="post" action="/create_post">
+                <textarea name="content" placeholder="输入测试内容" required style="width: 100%; height: 100px;"></textarea>
+                <br><br>
+                <button type="submit" style="padding: 10px; background: green; color: white;">提交测试</button>
+                <button type="button" onclick="closeTest()" style="padding: 10px; background: gray; color: white;">关闭</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 测试跳转功能 -->
+    <div style="margin: 20px;">
+        <h2>跳转测试</h2>
+        <div onclick="testJump(1)" style="padding: 20px; border: 1px solid blue; cursor: pointer; margin: 10px;">
+            点击我跳转到笔记1
+        </div>
+        <div onclick="testJump(2)" style="padding: 20px; border: 1px solid blue; cursor: pointer; margin: 10px;">
+            点击我跳转到笔记2
+        </div>
+    </div>
+
+    <script>
+        function testClick() {
+            console.log("测试点击函数被调用");
+            alert("点击功能正常!");
+            var panel = document.getElementById('test-panel');
+            panel.style.display = 'block';
+        }
+        
+        function closeTest() {
+            console.log("关闭测试面板");
+            var panel = document.getElementById('test-panel');
+            panel.style.display = 'none';
+        }
+        
+        function testJump(id) {
+            console.log("测试跳转函数被调用, id=" + id);
+            alert("准备跳转到笔记" + id);
+            window.location.href = '/post/' + id;
+        }
+        
+        console.log("测试页面JavaScript加载完成");
+    </script>
+</body>
+</html>

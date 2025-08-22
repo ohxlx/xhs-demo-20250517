@@ -1,29 +1,44 @@
 {% extends "base.html" %}
-{% block title %}小红书 · 广场{% endblock %}
+{% block title %}小红书 · 发现{% endblock %}
 {% block content %}
 
 <style>
   /* ====== 小红书风格全局设计变量 ====== */
   :root {
+    /* 小红书经典红色 */
     --xhs-red: #fe2c54;
     --xhs-red-hover: #e02847;
     --xhs-red-light: #fff5f6;
+    
+    /* 文字颜色 */
     --text-black: #333333;
     --text-gray: #666666;
     --text-light: #999999;
+    --text-placeholder: #cccccc;
+    
+    /* 背景颜色 */
     --bg-white: #ffffff;
+    --bg-gray: #f8f8f8;
     --bg-light: #fafafa;
+    
+    /* 边框颜色 */
     --border-light: #eeeeee;
+    --border-gray: #dddddd;
+    
+    /* 阴影 */
     --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.06);
     --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.08);
+    
+    /* 圆角 */
     --radius-small: 4px;
     --radius-medium: 8px;
     --radius-large: 12px;
   }
 
+  /* ====== 页面整体布局 ====== */
   body {
     background: var(--bg-light);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
   
   .xhs-container {
@@ -32,6 +47,7 @@
     padding: 0 20px;
   }
   
+  /* ====== 小红书风格头部 ====== */
   .xhs-header {
     background: linear-gradient(135deg, #fe2c54 0%, #ff6b6b 100%);
     color: white;
@@ -52,45 +68,8 @@
     opacity: 0.9;
     font-size: 14px;
   }
-
-  /* 分页导航 */
-  .xhs-pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    margin: 20px 0;
-    padding: 16px;
-    background: var(--bg-white);
-    border-radius: var(--radius-medium);
-    box-shadow: var(--shadow-light);
-  }
-
-  .xhs-pagination a, .xhs-pagination span {
-    padding: 8px 12px;
-    border-radius: var(--radius-small);
-    text-decoration: none;
-    color: var(--text-gray);
-    transition: all 0.2s;
-  }
-
-  .xhs-pagination a:hover {
-    background: var(--xhs-red-light);
-    color: var(--xhs-red);
-  }
-
-  .xhs-pagination .current {
-    background: var(--xhs-red);
-    color: white;
-    font-weight: 600;
-  }
-
-  .xhs-pagination .disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-
-  /* 帖子卡片 */
+  
+  /* ====== 帖子卡片 ====== */
   .xhs-post {
     background: var(--bg-white);
     border-radius: var(--radius-large);
@@ -99,6 +78,7 @@
     box-shadow: var(--shadow-card);
   }
   
+  /* 帖子头部 */
   .xhs-post-header {
     padding: 16px 20px;
     border-bottom: 1px solid var(--border-light);
@@ -150,8 +130,8 @@
     white-space: pre-wrap;
     word-break: break-word;
   }
-
-  /* 评论区域 */
+  
+  /* ====== 评论区域 ====== */
   .xhs-comments {
     padding: 20px;
   }
@@ -171,28 +151,275 @@
     color: var(--text-gray);
     font-weight: normal;
   }
-
-  /* 骨架屏 */
-  .xhs-skeleton {
-    animation: skeleton-loading 1s linear infinite alternate;
+  
+  /* ====== 评论列表 ====== */
+  .xhs-comment-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-light);
   }
-
-  @keyframes skeleton-loading {
-    0% { opacity: 1; }
-    100% { opacity: 0.4; }
+  .xhs-comment-item:last-child {
+    border-bottom: none;
   }
-
-  .xhs-skeleton-post {
-    height: 200px;
-    background: var(--border-light);
-    border-radius: var(--radius-medium);
-    margin-bottom: 16px;
+  
+  .xhs-comment-main {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
   }
-
-  .xhs-loading {
-    text-align: center;
-    padding: 20px;
+  
+  .xhs-comment-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  
+  .xhs-comment-body {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .xhs-comment-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  
+  .xhs-comment-username {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-black);
+    text-decoration: none;
+  }
+  .xhs-comment-username:hover {
+    color: var(--xhs-red);
+  }
+  
+  .xhs-author-tag {
+    background: var(--xhs-red);
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  
+  .xhs-comment-time {
+    font-size: 11px;
     color: var(--text-light);
+    margin-left: auto;
+  }
+  
+  .xhs-comment-content {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-black);
+    margin-bottom: 8px;
+    word-break: break-word;
+  }
+  
+  .xhs-comment-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    margin-left: 8px;
+  }
+  
+  .xhs-comment-time {
+    color: var(--text-light);
+    font-size: 11px;
+  }
+  
+  .xhs-comment-btn {
+    color: var(--text-light);
+    text-decoration: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    transition: color 0.2s;
+  }
+  .xhs-comment-btn:hover {
+    color: var(--xhs-red);
+  }
+  .xhs-comment-btn.liked {
+    color: var(--xhs-red);
+    font-weight: 600;
+  }
+  
+  .like-icon {
+    font-size: 14px;
+    margin-right: 2px;
+  }
+  
+  .js-reply-target {
+    cursor: pointer;
+  }
+  
+  /* ====== 回复列表 ====== */
+  .xhs-replies {
+    margin-top: 12px;
+    padding-left: 0;
+    background: var(--bg-gray);
+    border-radius: var(--radius-medium);
+    padding: 12px;
+  }
+  
+  .xhs-reply-item {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .xhs-reply-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  
+  .xhs-reply-content {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-black);
+    margin-bottom: 4px;
+    word-break: break-word;
+  }
+  
+  .xhs-reply-mention {
+    color: var(--xhs-red);
+    font-weight: 500;
+  }
+  
+  .xhs-reply-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .xhs-reply-user {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+  }
+  
+  .xhs-reply-username {
+    color: var(--text-gray);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .xhs-reply-username:hover {
+    color: var(--xhs-red);
+  }
+  
+  .xhs-reply-time {
+    color: var(--text-light);
+  }
+  
+  /* ====== 展开/收起功能 ====== */
+  .xhs-show-more-replies {
+    color: var(--xhs-red);
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 8px 0;
+    font-weight: 500;
+    list-style: none;
+  }
+  .xhs-show-more-replies:hover {
+    text-decoration: underline;
+  }
+  .xhs-show-more-replies::-webkit-details-marker {
+    display: none;
+  }
+  
+  /* 展开时隐藏summary */
+  details[open] .xhs-show-more-replies {
+    display: none;
+  }
+  
+  /* ====== 评论表单 ====== */
+  .xhs-comment-form {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--bg-gray);
+    border-radius: var(--radius-medium);
+  }
+  
+  .xhs-form-header {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-black);
+    margin-bottom: 12px;
+  }
+  
+  .xhs-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-medium);
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    font-family: inherit;
+  }
+  .xhs-textarea:focus {
+    outline: none;
+    border-color: var(--xhs-red);
+  }
+  
+  .xhs-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+  
+  .xhs-btn {
+    padding: 8px 20px;
+    border: none;
+    border-radius: var(--radius-medium);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  
+  .xhs-btn-primary {
+    background: var(--xhs-red);
+    color: white;
+  }
+  .xhs-btn-primary:hover {
+    background: var(--xhs-red-hover);
+  }
+  .xhs-btn-primary:disabled {
+    background: var(--text-placeholder);
+    cursor: not-allowed;
+  }
+  
+  /* ====== 空状态 ====== */
+  .xhs-empty {
+    text-align: center;
+    padding: 12px 16px;
+    color: var(--text-light);
+  }
+  
+  .xhs-empty-icon {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+  
+  .xhs-empty p {
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.4;
   }
 
   /* 加载更多按钮 */
@@ -207,6 +434,7 @@
     text-align: center;
     cursor: pointer;
     transition: all 0.2s;
+    margin: 16px 0;
   }
 
   .xhs-load-more:hover {
@@ -219,246 +447,1238 @@
     opacity: 0.6;
     cursor: not-allowed;
   }
+
+  /* 滚动到底部提示 */
+  .xhs-load-indicator {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-light);
+    font-size: 14px;
+  }
+
+  /* 小红书风格提示 */
+  .xhs-toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  
+  .xhs-toast.show {
+    opacity: 1;
+  }
+
+  /* 加载动画 */
+  .loading-dots {
+    display: inline-block;
+  }
+
+  .loading-dots span {
+    display: inline-block;
+    animation: loading-dot 1.4s infinite;
+    margin: 0 2px;
+    font-size: 20px;
+    color: var(--xhs-red);
+  }
+
+  .loading-dots span:nth-child(1) { animation-delay: 0s; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes loading-dot {
+    0%, 80%, 100% {
+      transform: scale(0.8);
+      opacity: 0.5;
+    }
+    40% {
+      transform: scale(1.2);
+      opacity: 1;
+    }
+  }
+  
+  /* Tab导航样式 */
+  .xhs-nav-tabs {
+    position: relative;
+    background: var(--bg-white);
+    border-radius: var(--radius-large);
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-light);
+    overflow: hidden;
+  }
+  
+  .xhs-tab-container {
+    display: flex;
+    position: relative;
+  }
+  
+  .xhs-tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 2;
+  }
+  
+  .xhs-tab-btn.active {
+    color: white;
+  }
+  
+  .xhs-tab-btn:not(.active) {
+    color: var(--text-gray);
+  }
+  
+  .xhs-tab-btn:not(.active):hover {
+    color: var(--text-black);
+    background: var(--bg-light);
+  }
+  
+  .tab-icon {
+    font-size: 16px;
+    transition: transform 0.2s;
+  }
+  
+  .xhs-tab-btn.active .tab-icon {
+    transform: scale(1.1);
+  }
+  
+  .tab-text {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  
+  .xhs-tab-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--xhs-red) 0%, #ff6b6b 100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+  }
+  
+  .xhs-tab-indicator.following {
+    transform: translateX(100%);
+  }
+  
+  /* 内容区域 */
+  .xhs-content-wrapper {
+    position: relative;
+  }
+  
+  .xhs-tab-content {
+    display: none;
+  }
+  
+  .xhs-tab-content.active {
+    display: block;
+  }
+  
+  /* 关注页样式 */
+  .xhs-following-content {
+    min-height: 400px;
+  }
+  
+  .xhs-following-header {
+    background: var(--bg-white);
+    border-radius: var(--radius-medium);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-light);
+  }
+  
+  .following-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+  }
+  
+  .stat-item {
+    text-align: center;
+  }
+  
+  .stat-number {
+    display: block;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--xhs-red);
+    margin-bottom: 4px;
+  }
+  
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-gray);
+  }
+  
+  .xhs-empty-following {
+    background: var(--bg-white);
+    border-radius: var(--radius-large);
+    padding: 60px 20px;
+    text-align: center;
+    box-shadow: var(--shadow-light);
+  }
+  
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    animation: pulse 2s infinite;
+  }
+  
+  .xhs-empty-following h3 {
+    margin: 0 0 8px 0;
+    color: var(--text-black);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  
+  .xhs-empty-following p {
+    margin: 0 0 24px 0;
+    color: var(--text-gray);
+    font-size: 14px;
+  }
+  
+  .xhs-btn-discover {
+    background: var(--xhs-red);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--radius-medium);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .xhs-btn-discover:hover {
+    background: var(--xhs-red-hover);
+    transform: translateY(-1px);
+  }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  
+  /* 关注按钮样式 */
+  .xhs-follow-btn {
+    background: var(--xhs-red);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    min-width: 60px;
+  }
+  
+  .xhs-follow-btn:hover {
+    background: var(--xhs-red-hover);
+    transform: scale(1.05);
+  }
+  
+  .xhs-follow-btn.following {
+    background: var(--bg-light);
+    color: var(--text-gray);
+    border: 1px solid var(--border-light);
+  }
+  
+  .xhs-follow-btn.following:hover {
+    background: #ffe6e6;
+    color: #ff4757;
+    border-color: #ff4757;
+  }
+  
+  .xhs-follow-btn .following-text {
+    display: none;
+  }
+  
+  .xhs-follow-btn.following .follow-text {
+    display: none;
+  }
+  
+  .xhs-follow-btn.following .following-text {
+    display: inline;
+  }
+  
+  .xhs-follow-btn.following:hover .following-text:after {
+    content: " ✕";
+  }
+  
+  /* 用户名行布局 */
+  .xhs-username-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 </style>
 
 <div class="xhs-container">
   <!-- 头部 -->
   <div class="xhs-header">
-    <h1>广场</h1>
-    <p>发现精彩内容，分享生活点滴</p>
+    <h1>发现</h1>
+    <p>分享生活的美好瞬间</p>
   </div>
-
-  <!-- 分页导航 -->
-  {% if total_pages > 1 %}
-  <div class="xhs-pagination">
-    {% if has_prev %}
-      <a href="{{ url_for('main.feed', page=prev_page) }}">&laquo; 上一页</a>
-    {% else %}
-      <span class="disabled">&laquo; 上一页</span>
-    {% endif %}
-    
-    <span>第 {{ current_page }} / {{ total_pages }} 页</span>
-    
-    {% if has_next %}
-      <a href="{{ url_for('main.feed', page=next_page) }}">下一页 &raquo;</a>
-    {% else %}
-      <span class="disabled">下一页 &raquo;</span>
-    {% endif %}
-  </div>
-  {% endif %}
   
-  <!-- 帖子列表 -->
-  {% if posts %}
-    {% for p in posts %}
-      {% set author_name = (p.nickname or p.username) %}
-      {% set avatar_bg = name_tint(author_name) %}
-      {% set comments_data = comments_summary.get(p.id, {'comments': [], 'total': 0}) %}
-      
-      <div class="xhs-post" id="post-{{ p.id }}">
-        <!-- 帖子头部 -->
-        <div class="xhs-post-header">
-          <div class="xhs-author-info">
-            <div class="xhs-avatar" style="background: {{ avatar_bg }};">
-              {{ author_name[:2]|upper }}
-            </div>
-            <div class="xhs-user-detail">
-              {% if p.user_id == session.get('uid') %}
-                <a class="xhs-username" href="{{ url_for('main.me') }}">{{ author_name }}</a>
-              {% else %}
-                <a class="xhs-username" href="{{ url_for('main.user_profile', user_id=p.user_id) }}">{{ author_name }}</a>
-              {% endif %}
-              <div class="xhs-post-time">{{ p.created_at }}</div>
-            </div>
-          </div>
-          <div class="xhs-post-content">{{ p.content | e }}</div>
-        </div>
+  <!-- Tab导航栏 -->
+  <div class="xhs-nav-tabs">
+    <div class="xhs-tab-container">
+      <button class="xhs-tab-btn active" id="discover-tab" onclick="switchTab('discover')">
+        <span class="tab-icon">🌟</span>
+        <span class="tab-text">发现</span>
+      </button>
+      <button class="xhs-tab-btn" id="following-tab" onclick="switchTab('following')">
+        <span class="tab-icon">💝</span>
+        <span class="tab-text">关注</span>
+      </button>
+    </div>
+    <div class="xhs-tab-indicator" id="tab-indicator"></div>
+  </div>
+  
+  <!-- 内容区域 -->
+  <div class="xhs-content-wrapper">
+    <!-- 发现页内容 -->
+    <div class="xhs-tab-content active" id="discover-content">
+      <!-- 帖子列表容器 -->
+  <div id="posts-container">
+    {% if posts %}
+      {% for p in posts %}
+        {% set author_name = (p.nickname or p.username) %}
+        {% set avatar_bg = name_tint(author_name) %}
+        {% set tops = comments_top_map.get(p.id, []) %}
+        {% set total = tops|length %}
+        {% set visible = tops[:3] %}
+        {% set hidden = tops[3:] %}
         
-        <!-- 评论预览区 -->
-        <div class="xhs-comments">
-          <div class="xhs-comments-header">
-            评论
-            <span class="xhs-comments-count">{{ comments_data.total }}</span>
+        <div class="xhs-post" data-post-id="{{ p.id }}">
+          <!-- 帖子头部 -->
+          <div class="xhs-post-header">
+            <div class="xhs-author-info">
+              <div class="xhs-avatar" style="background: {{ avatar_bg }};">
+                {{ author_name[:2]|upper }}
+              </div>
+              <div class="xhs-user-detail">
+                <div class="xhs-username-row">
+                  {% if p.user_id == session.get('uid') %}
+                    <a class="xhs-username" href="{{ url_for('main.me') }}">{{ author_name }}</a>
+                  {% else %}
+                    <a class="xhs-username" href="{{ url_for('main.user_profile', user_id=p.user_id) }}">{{ author_name }}</a>
+                  {% endif %}
+                  
+                  <!-- 关注按钮放在用户名旁边 -->
+                  {% if is_logged_in and p.user_id != session.get('uid') %}
+                    <button class="xhs-follow-btn" data-user-id="{{ p.user_id }}" onclick="toggleFollow({{ p.user_id }}, this)">
+                      <span class="follow-text">+ 关注</span>
+                      <span class="following-text">已关注</span>
+                    </button>
+                  {% endif %}
+                </div>
+                <div class="xhs-post-time">{{ p.created_at }}</div>
+              </div>
+            </div>
+            <div class="xhs-post-content">{{ p.content | e }}</div>
           </div>
           
-          {% if comments_data.total == 0 %}
-            <div class="xhs-loading">
-              <p>还没有评论，来抢沙发吧～</p>
+          <!-- 评论区 -->
+          <div class="xhs-comments">
+            <div class="xhs-comments-header">
+              评论
+              <span class="xhs-comments-count">{{ total }}</span>
             </div>
-          {% else %}
-            <!-- 预览评论（前3条） -->
-            <div id="comments-{{ p.id }}">
-              {% for c in comments_data.comments %}
-                {% set cname = (c.nickname or c.username) %}
-                {% set c_bg = name_tint(cname) %}
-                <div class="comment-item" style="padding: 12px 0; border-bottom: 1px solid var(--border-light);">
-                  <div style="display: flex; gap: 12px;">
-                    <div class="xhs-avatar" style="width: 32px; height: 32px; font-size: 12px; background: {{ c_bg }};">
-                      {{ cname[:2]|upper }}
-                    </div>
-                    <div style="flex: 1;">
-                      <div style="display: flex; gap: 8px; margin-bottom: 6px;">
-                        {% if c.user_id == session.get('uid') %}
-                          <a href="{{ url_for('main.me') }}" style="font-size: 13px; font-weight: 600; color: var(--text-black); text-decoration: none;">{{ cname }}</a>
-                        {% else %}
-                          <a href="{{ url_for('main.user_profile', user_id=c.user_id) }}" style="font-size: 13px; font-weight: 600; color: var(--text-black); text-decoration: none;">{{ cname }}</a>
-                        {% endif %}
-                        <span style="font-size: 12px; color: var(--text-light);">{{ c.created_at }}</span>
+            
+            {% if total == 0 %}
+              <div class="xhs-empty">
+                <div class="xhs-empty-icon">💭</div>
+                <p>快说点什么吧～</p>
+              </div>
+            {% else %}
+              <!-- 评论列表 -->
+              <div class="comments-list" id="comments-{{ p.id }}">
+                {% for c in visible %}
+                  {% set is_owner = (c.user_id == p.user_id) %}
+                  {% set cname = (c.nickname or c.username) %}
+                  {% set c_bg = name_tint(cname) %}
+                  
+                  <div class="xhs-comment-item">
+                    <div class="xhs-comment-main">
+                      <div class="xhs-comment-avatar" style="background: {{ c_bg }};">
+                        {{ cname[:2]|upper }}
                       </div>
-                      <div style="font-size: 14px; color: var(--text-black); margin-bottom: 8px;">{{ c.content | e }}</div>
                       
-                      <!-- 简化的回复预览 -->
-                      {% if c.replies %}
-                        {% for r in c.replies[:2] %}
-                          {% set rname = (r.nickname or r.username) %}
-                          <div style="background: var(--bg-light); padding: 8px; border-radius: 6px; margin-bottom: 4px; font-size: 13px;">
-                            <span style="font-weight: 500; color: var(--text-gray);">{{ rname }}：</span>{{ r.content | e }}
+                      <div class="xhs-comment-body">
+                        <div class="xhs-comment-header">
+                          {% if c.user_id == session.get('uid') %}
+                            <a class="xhs-comment-username" href="{{ url_for('main.me') }}">{{ cname }}</a>
+                          {% else %}
+                            <a class="xhs-comment-username" href="{{ url_for('main.user_profile', user_id=c.user_id) }}">{{ cname }}</a>
+                          {% endif %}
+                          {% if is_owner %}<span class="xhs-author-tag">作者</span>{% endif %}
+                        </div>
+                        
+                        <div class="xhs-comment-content js-reply-target" 
+                             data-post="{{ p.id }}" data-cid="{{ c.id }}" data-name="{{ cname }}">{{ c.content | e }}
+                          <div class="xhs-comment-actions">
+                            <span class="xhs-comment-time">{{ c.created_at.strftime('%m-%d') }}</span>
+                            <a class="xhs-comment-btn js-reply" href="#comment-form-{{ p.id }}" 
+                               data-post="{{ p.id }}" data-cid="{{ c.id }}" data-name="{{ cname }}">
+                              回复
+                            </a>
+                            <button class="xhs-comment-btn js-like {{ 'liked' if c.user_liked else '' }}" 
+                                    data-comment-id="{{ c.id }}">
+                              <span class="like-icon">{{ '❤️' if c.user_liked else '🤍' }}</span>
+                              <span class="like-count">{{ c.like_count if c.like_count > 0 else '' }}</span>
+                            </button>
                           </div>
-                        {% endfor %}
-                        {% if c.replies|length > 2 %}
-                          <button class="xhs-load-more load-replies" data-comment-id="{{ c.id }}" style="margin-top: 4px; font-size: 12px; padding: 4px 8px;">
-                            查看更多回复 ({{ c.replies|length - 2 }}条)
-                          </button>
+                        </div>
+                        
+                        <!-- 回复列表 -->
+                        {% set children = replies_map.get(c.id, []) %}
+                        {% if children %}
+                          {% set children_visible = children[:1] %}
+                          {% set children_hidden = children[1:] %}
+                          
+                          <div class="xhs-replies">
+                            {% for r in children_visible %}
+                              {% set r_is_owner = (r.user_id == p.user_id) %}
+                              {% set rname = (r.nickname or r.username) %}
+                              {% set parent_name = (r.parent_nickname or r.parent_username) %}
+                              
+                              <div class="xhs-reply-item">
+                                <div class="xhs-reply-header">
+                                  <div class="xhs-reply-user">
+                                    {% if r.user_id == session.get('uid') %}
+                                      <a class="xhs-reply-username" href="{{ url_for('main.me') }}">{{ rname }}</a>
+                                    {% else %}
+                                      <a class="xhs-reply-username" href="{{ url_for('main.user_profile', user_id=r.user_id) }}">{{ rname }}</a>
+                                    {% endif %}
+                                    {% if r_is_owner %}<span class="xhs-author-tag">作者</span>{% endif %}
+                                  </div>
+                                </div>
+                                <div class="xhs-reply-content js-reply-target" 
+                                     data-post="{{ p.id }}" data-cid="{{ r.id }}" data-name="{{ rname }}">
+                                  {% if r.parent_id and parent_name and r.id != r.parent_id %}
+                                    回复 <span class="xhs-reply-mention">@{{ parent_name }}</span>: {{ r.content | e }}
+                                  {% else %}
+                                    {{ r.content | e }}
+                                  {% endif %}
+                                  <div class="xhs-comment-actions">
+                                    <span class="xhs-comment-time">{{ r.created_at.strftime('%m-%d') }}</span>
+                                    <a class="xhs-comment-btn js-reply" href="#comment-form-{{ p.id }}" 
+                                       data-post="{{ p.id }}" data-cid="{{ r.id }}" data-name="{{ rname }}">
+                                      回复
+                                    </a>
+                                    <button class="xhs-comment-btn js-like {{ 'liked' if r.user_liked else '' }}" 
+                                            data-comment-id="{{ r.id }}">
+                                      <span class="like-icon">{{ '❤️' if r.user_liked else '🤍' }}</span>
+                                      <span class="like-count">{{ r.like_count if r.like_count > 0 else '' }}</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            {% endfor %}
+                            
+                            {% if children|length > 1 %}
+                              <details id="replies-{{ c.id }}">
+                                <summary class="xhs-show-more-replies">
+                                  查看其他{{ children|length - 1 }}条回复 ▼
+                                </summary>
+                                
+                                {% for r in children_hidden %}
+                                  {% set r_is_owner = (r.user_id == p.user_id) %}
+                                  {% set rname = (r.nickname or r.username) %}
+                                  {% set parent_name = (r.parent_nickname or r.parent_username) %}
+                                  
+                                  <div class="xhs-reply-item">
+                                    <div class="xhs-reply-header">
+                                      <div class="xhs-reply-user">
+                                        {% if r.user_id == session.get('uid') %}
+                                          <a class="xhs-reply-username" href="{{ url_for('main.me') }}">{{ rname }}</a>
+                                        {% else %}
+                                          <a class="xhs-reply-username" href="{{ url_for('main.user_profile', user_id=r.user_id) }}">{{ rname }}</a>
+                                        {% endif %}
+                                        {% if r_is_owner %}<span class="xhs-author-tag">作者</span>{% endif %}
+                                      </div>
+                                    </div>
+                                    <div class="xhs-reply-content js-reply-target" 
+                                         data-post="{{ p.id }}" data-cid="{{ r.id }}" data-name="{{ rname }}">
+                                      {% if r.parent_id and parent_name and r.id != r.parent_id %}
+                                        回复 <span class="xhs-reply-mention">@{{ parent_name }}</span>: {{ r.content | e }}
+                                      {% else %}
+                                        {{ r.content | e }}
+                                      {% endif %}
+                                      <div class="xhs-comment-actions">
+                                        <span class="xhs-comment-time">{{ r.created_at.strftime('%m-%d') }}</span>
+                                        <a class="xhs-comment-btn js-reply" href="#comment-form-{{ p.id }}" 
+                                           data-post="{{ p.id }}" data-cid="{{ r.id }}" data-name="{{ rname }}">
+                                          回复
+                                        </a>
+                                        <button class="xhs-comment-btn js-like {{ 'liked' if r.user_liked else '' }}" 
+                                                data-comment-id="{{ r.id }}">
+                                          <span class="like-icon">{{ '❤️' if r.user_liked else '🤍' }}</span>
+                                          <span class="like-count">{{ r.like_count if r.like_count > 0 else '' }}</span>
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                {% endfor %}
+                              </details>
+            {% endif %}
+                          </div>
                         {% endif %}
-                      {% endif %}
+                      </div>
                     </div>
                   </div>
-                </div>
-              {% endfor %}
-            </div>
-            
-            <!-- 加载更多评论按钮 -->
-            {% if comments_data.total > 3 %}
-              <button class="xhs-load-more load-comments" data-post-id="{{ p.id }}" data-page="1">
-                查看更多评论 (还有 {{ comments_data.total - 3 }} 条)
-              </button>
-            {% endif %}
-          {% endif %}
-          
-          <!-- 评论表单 -->
-          {% if is_logged_in %}
-            <form class="comment-form" method="post" action="{{ url_for('main.comment', post_id=p.id) }}" style="margin-top: 20px; padding: 16px; background: var(--bg-light); border-radius: 8px;">
-              <textarea name="content" placeholder="友善交流，分享你的想法..." style="width: 100%; min-height: 60px; padding: 8px; border: 1px solid var(--border-light); border-radius: 6px;" required></textarea>
-              <div style="margin-top: 8px; text-align: right;">
-                <button type="submit" style="padding: 6px 16px; background: var(--xhs-red); color: white; border: none; border-radius: 6px; cursor: pointer;">发布</button>
+                {% endfor %}
+                
+                <!-- 展开更多评论 -->
+                {% if total > 3 %}
+                  <details id="comments-{{ p.id }}">
+                    <summary class="xhs-show-more-replies load-more-comments" data-post-id="{{ p.id }}" data-page="2" style="margin: 12px 0;">
+                      查看其他{{ total - 3 }}条评论 ▼
+                    </summary>
+                    <div id="more-comments-{{ p.id }}"></div>
+                  </details>
+                {% endif %}
               </div>
-            </form>
-          {% endif %}
+            {% endif %}
+            
+            <!-- 评论表单 -->
+            {% if is_logged_in %}
+              <form id="comment-form-{{ p.id }}" class="xhs-comment-form" method="post" action="{{ url_for('main.comment', post_id=p.id) }}">
+                <div class="xhs-form-header">写评论</div>
+                <textarea id="comment-input-{{ p.id }}" name="content" class="xhs-textarea" 
+                          placeholder="友善交流，分享你的想法..." maxlength="1000" required></textarea>
+                <input type="hidden" name="reply_to" id="reply-to-{{ p.id }}" value="">
+                <div class="xhs-form-actions" id="form-actions-{{ p.id }}" style="display: none;">
+                  <button type="submit" class="xhs-btn xhs-btn-primary" id="submit-btn-{{ p.id }}" disabled>发布</button>
+                </div>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="xhs-post">
+        <div class="xhs-empty">
+          <div class="xhs-empty-icon">✨</div>
+          <p>还没有人分享内容</p>
+          <p><a href="{{ url_for('main.me') }}" style="color: var(--xhs-red);">去发布</a> 成为第一个分享者吧！</p>
         </div>
       </div>
-    {% endfor %}
-  {% else %}
-    <div class="xhs-post">
-      <div style="text-align: center; padding: 40px;">
-        <div style="font-size: 48px; margin-bottom: 16px;">✨</div>
-        <p>广场还没有内容</p>
-        <p><a href="{{ url_for('main.me') }}" style="color: var(--xhs-red);">去发帖</a> 成为第一个分享者吧！</p>
-      </div>
-    </div>
-  {% endif %}
-
-  <!-- 分页导航（底部） -->
-  {% if total_pages > 1 %}
-  <div class="xhs-pagination">
-    {% if has_prev %}
-      <a href="{{ url_for('main.feed', page=prev_page) }}">&laquo; 上一页</a>
-    {% else %}
-      <span class="disabled">&laquo; 上一页</span>
-    {% endif %}
-    
-    <span>第 {{ current_page }} / {{ total_pages }} 页</span>
-    
-    {% if has_next %}
-      <a href="{{ url_for('main.feed', page=next_page) }}">下一页 &raquo;</a>
-    {% else %}
-      <span class="disabled">下一页 &raquo;</span>
     {% endif %}
   </div>
+
+  <!-- 滚动加载提示 -->
+  {% if not is_logged_in %}
+    <div class="xhs-load-indicator">
+      <p style="margin: 16px 0;">想要看更多精彩内容？</p>
+      <a href="{{ url_for('auth.login', next=request.full_path) }}" 
+         style="display: inline-block; background: var(--xhs-red); color: white; padding: 8px 20px; border-radius: 20px; text-decoration: none; font-size: 14px;">
+        立即登录
+      </a>
+      <span style="margin: 0 12px; color: var(--text-light);">或</span>
+      <a href="{{ url_for('auth.register') }}" 
+         style="display: inline-block; background: var(--bg-white); color: var(--xhs-red); padding: 8px 20px; border-radius: 20px; text-decoration: none; font-size: 14px; border: 1px solid var(--xhs-red);">
+        注册账号
+      </a>
+    </div>
+  {% elif has_next %}
+    <div class="xhs-load-indicator" id="scroll-trigger" data-page="{{ next_page }}">
+      <div class="loading-dots">
+        <span>•</span><span>•</span><span>•</span>
+      </div>
+    </div>
+  {% else %}
+    <div class="xhs-load-indicator">
+      ~ 已经到底啦 ~
+    </div>
   {% endif %}
+    </div>
+    </div>
+    
+    <!-- 关注页内容 -->
+    <div class="xhs-tab-content" id="following-content">
+      <div class="xhs-following-content">
+        <div class="xhs-following-header">
+          <div class="following-stats">
+            <div class="stat-item">
+              <span class="stat-number" id="user-following-count">{{ user_following_count or 0 }}</span>
+              <span class="stat-label">关注</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="user-followers-count">{{ user_followers_count or 0 }}</span>
+              <span class="stat-label">粉丝</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="xhs-following-posts" id="following-posts">
+          <div class="xhs-empty-following">
+            <div class="empty-icon">💕</div>
+            <h3>还没有关注任何人</h3>
+            <p>去发现页面寻找有趣的人来关注吧～</p>
+            <button class="xhs-btn-discover" onclick="switchTab('discover')">
+              去发现
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
-<!-- JavaScript for lazy loading -->
+<!-- JavaScript交互 -->
 <script>
-(function() {
-  // 懒加载评论
-  document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('load-comments')) {
-      const button = e.target;
-      const postId = button.getAttribute('data-post-id');
-      let page = parseInt(button.getAttribute('data-page')) + 1;
+// Tab切换功能
+function switchTab(tabName) {
+  // 移除所有active类
+  document.querySelectorAll('.xhs-tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.xhs-tab-content').forEach(content => content.classList.remove('active'));
+  
+  // 添加对应的active类
+  document.getElementById(tabName + '-tab').classList.add('active');
+  document.getElementById(tabName + '-content').classList.add('active');
+  
+  // 移动指示器
+  const indicator = document.getElementById('tab-indicator');
+  if (tabName === 'following') {
+    indicator.classList.add('following');
+  } else {
+    indicator.classList.remove('following');
+  }
+  
+  // 如果切换到关注页，可以在这里加载关注的人的动态
+  if (tabName === 'following') {
+    loadFollowingFeed();
+  }
+}
+
+// 关注/取消关注功能
+function toggleFollow(userId, button) {
+  if (button.disabled) return;
+  
+  button.disabled = true;
+  const originalText = button.innerHTML;
+  button.innerHTML = '<span>处理中...</span>';
+  
+  fetch(`/follow/${userId}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      if (data.is_following) {
+        button.classList.add('following');
+      } else {
+        button.classList.remove('following');
+      }
       
-      button.classList.add('loading');
-      button.textContent = '加载中...';
+      // 更新关注页的统计数据
+      updateFollowingStats();
       
-      fetch(`/api/comments/${postId}?page=${page}`)
-        .then(response => response.json())
-        .then(data => {
-          if (data.success && data.comments.length > 0) {
-            const container = document.getElementById(`comments-${postId}`);
+      showToast(data.message);
+    } else {
+      showToast(data.message);
+    }
+  })
+  .catch(error => {
+    console.error('关注操作失败:', error);
+    showToast('操作失败，请重试');
+  })
+  .finally(() => {
+    button.disabled = false;
+    button.innerHTML = originalText;
+  });
+}
+
+// 加载关注动态
+function loadFollowingFeed() {
+  const followingPosts = document.getElementById('following-posts');
+  
+  // 显示加载状态
+  followingPosts.innerHTML = `
+    <div style="text-align: center; padding: 40px;">
+      <div class="loading-dots">
+        <span>•</span><span>•</span><span>•</span>
+      </div>
+      <p style="margin-top: 16px; color: var(--text-light);">加载关注动态...</p>
+    </div>
+  `;
+  
+  fetch('/api/following')
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        if (data.posts.length === 0) {
+          followingPosts.innerHTML = `
+            <div class="xhs-empty-following">
+              <div class="empty-icon">💕</div>
+              <h3>还没有关注任何人</h3>
+              <p>去发现页面寻找有趣的人来关注吧～</p>
+              <button class="xhs-btn-discover" onclick="switchTab('discover')">
+                去发现
+              </button>
+            </div>
+          `;
+        } else {
+          // 渲染关注用户的帖子
+          let postsHtml = '';
+          data.posts.forEach(post => {
+            const authorName = post.nickname || post.username;
+            const avatarBg = generateAvatarColor(authorName);
             
-            data.comments.forEach(comment => {
-              const commentHtml = createCommentHTML(comment);
-              container.insertAdjacentHTML('beforeend', commentHtml);
-            });
-            
-            if (data.has_more) {
-              button.setAttribute('data-page', page);
-              button.textContent = `查看更多评论 (还有 ${data.total - container.children.length} 条)`;
-              button.classList.remove('loading');
-            } else {
-              button.remove();
-            }
-          } else {
-            button.remove();
-          }
-        })
-        .catch(error => {
-          console.error('加载评论失败:', error);
-          button.textContent = '加载失败，点击重试';
-          button.classList.remove('loading');
-        });
+            postsHtml += `
+              <div class="xhs-post" style="margin-bottom: 16px;">
+                <div class="xhs-post-header">
+                  <div class="xhs-author-info">
+                    <div class="xhs-avatar" style="background: ${avatarBg};">
+                      ${authorName.slice(0, 2).toUpperCase()}
+                    </div>
+                    <div class="xhs-user-detail">
+                      <a class="xhs-username" href="/profile/${post.user_id}">${authorName}</a>
+                      <div class="xhs-post-time">${post.created_at}</div>
+                    </div>
+                  </div>
+                  <div class="xhs-post-content">${post.content}</div>
+                </div>
+              </div>
+            `;
+          });
+          followingPosts.innerHTML = postsHtml;
+        }
+      } else {
+        followingPosts.innerHTML = `
+          <div class="xhs-empty-following">
+            <div class="empty-icon">😕</div>
+            <h3>加载失败</h3>
+            <p>请稍后重试</p>
+          </div>
+        `;
+      }
+    })
+    .catch(error => {
+      console.error('加载关注动态失败:', error);
+      followingPosts.innerHTML = `
+        <div class="xhs-empty-following">
+          <div class="empty-icon">😕</div>
+          <h3>加载失败</h3>
+          <p>请稍后重试</p>
+        </div>
+      `;
+    });
+}
+
+// 更新关注页统计数据
+function updateFollowingStats() {
+  fetch('/api/user-stats')
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const followingCountElem = document.getElementById('user-following-count');
+        const followersCountElem = document.getElementById('user-followers-count');
+        
+        if (followingCountElem) {
+          followingCountElem.textContent = data.following_count || 0;
+        }
+        if (followersCountElem) {
+          followersCountElem.textContent = data.followers_count || 0;
+        }
+      }
+    })
+    .catch(error => {
+      console.error('获取统计数据失败:', error);
+    });
+}
+
+// 生成头像颜色（简化版）
+function generateAvatarColor(name) {
+  const colors = [
+    'hsl(0, 70%, 85%)', 'hsl(30, 70%, 85%)', 'hsl(60, 70%, 85%)',
+    'hsl(90, 70%, 85%)', 'hsl(120, 70%, 85%)', 'hsl(150, 70%, 85%)',
+    'hsl(180, 70%, 85%)', 'hsl(210, 70%, 85%)', 'hsl(240, 70%, 85%)',
+    'hsl(270, 70%, 85%)', 'hsl(300, 70%, 85%)', 'hsl(330, 70%, 85%)'
+  ];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colors[Math.abs(hash) % colors.length];
+}
+
+(function(){
+  // 回复功能
+  function handleReplyClick(e) {
+    e.preventDefault();
+    var link = e.currentTarget;
+    var postId = link.getAttribute('data-post');
+    var commentId = link.getAttribute('data-cid') || '';
+    var username = link.getAttribute('data-name') || '';
+    
+    // 找到用户正在交互的折叠区域
+    var clickedElement = link;
+    var parentDetails = clickedElement.closest('details');
+    if (parentDetails && parentDetails.open) {
+      saveCurrentInteractionState(parentDetails);
     }
     
-    // 懒加载回复
-    if (e.target.classList.contains('load-replies')) {
-      const button = e.target;
-      const commentId = button.getAttribute('data-comment-id');
-      
-      button.classList.add('loading');
-      button.textContent = '加载中...';
-      
-      fetch(`/api/replies/${commentId}`)
-        .then(response => response.json())
-        .then(data => {
-          if (data.success && data.replies.length > 0) {
-            // 实现回复加载逻辑
-            button.textContent = `已加载 ${data.replies.length} 条回复`;
-          } else {
-            button.remove();
-          }
-        })
-        .catch(error => {
-          console.error('加载回复失败:', error);
-          button.textContent = '加载失败';
-        });
-    }
-  });
+    var form = document.getElementById('comment-form-' + postId);
+    var textarea = document.getElementById('comment-input-' + postId);
+    var hiddenInput = document.getElementById('reply-to-' + postId);
+    
+    if (!form || !textarea || !hiddenInput) return;
+    
+    // 设置回复对象
+    hiddenInput.value = commentId;
+    
+    // 清空并设置新的@内容 
+    textarea.value = '';
+    textarea.placeholder = commentId ? `回复 @${username}...` : '友善交流，分享你的想法...';
+    
+    // 聚焦到输入框
+    textarea.focus();
+    
+    // 滚动到表单
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  
+  // 点赞功能
+  function handleLikeClick(e) {
+    e.preventDefault();
+    e.stopPropagation(); // 阻止事件冒泡，避免触发回复功能
+    var button = e.currentTarget;
+    var commentId = button.getAttribute('data-comment-id');
+    
+    if (!commentId) return;
+    
+    // 防止重复点击
+    if (button.disabled) return;
+    button.disabled = true;
+    
+    fetch('/like/' + commentId, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // 更新按钮状态和图标
+        var iconSpan = button.querySelector('.like-icon');
+        if (data.liked) {
+          button.classList.add('liked');
+          iconSpan.textContent = '❤️';
+        } else {
+          button.classList.remove('liked');
+          iconSpan.textContent = '🤍';
+        }
+        
+        // 更新点赞数
+        var countSpan = button.querySelector('.like-count');
+        countSpan.textContent = data.count > 0 ? data.count : '';
+      }
+    })
+    .catch(error => {
+      console.error('点赞失败:', error);
+    })
+    .finally(() => {
+      button.disabled = false;
+    });
+  }
 
-  function createCommentHTML(comment) {
-    const avatar_bg = 'hsl(' + (hashCode(comment.username || comment.nickname) % 360) + ', 70%, 85%)';
-    const cname = comment.nickname || comment.username;
+  // 小红书风格提示
+  function showToast(message, duration = 2000) {
+    var toast = document.createElement('div');
+    toast.className = 'xhs-toast';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    // 显示动画
+    setTimeout(() => toast.classList.add('show'), 10);
+    
+    // 自动隐藏
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => document.body.removeChild(toast), 300);
+    }, duration);
+  }
+
+  // 温柔的登录提示
+  function showLoginPrompt() {
+    var promptHtml = `
+      <div class="xhs-login-prompt" style="
+        position: fixed; 
+        top: 50%; 
+        left: 50%; 
+        transform: translate(-50%, -50%);
+        background: white;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        z-index: 10001;
+        text-align: center;
+        max-width: 300px;
+        opacity: 0;
+        transition: opacity 0.3s;
+      ">
+        <div style="font-size: 20px; margin-bottom: 8px;">💝</div>
+        <h3 style="margin: 0 0 12px 0; color: var(--text-black); font-size: 16px;">登录后参与更多互动</h3>
+        <p style="margin: 0 0 20px 0; color: var(--text-gray); font-size: 14px;">点赞、评论、关注有趣的人</p>
+        <div style="display: flex; gap: 12px;">
+          <a href="{{ url_for('auth.login', next=request.full_path) }}" 
+             style="flex: 1; background: var(--xhs-red); color: white; padding: 10px; border-radius: 12px; text-decoration: none; font-size: 14px;">
+            立即登录
+          </a>
+          <a href="{{ url_for('auth.register') }}" 
+             style="flex: 1; background: var(--bg-light); color: var(--text-gray); padding: 10px; border-radius: 12px; text-decoration: none; font-size: 14px;">
+            注册
+          </a>
+        </div>
+        <div class="close-prompt" style="position: absolute; top: 8px; right: 12px; cursor: pointer; color: var(--text-light); font-size: 18px;">×</div>
+      </div>
+      <div class="xhs-overlay" style="
+        position: fixed; 
+        top: 0; 
+        left: 0; 
+        right: 0; 
+        bottom: 0; 
+        background: rgba(0,0,0,0.3);
+        z-index: 10000;
+        opacity: 0;
+        transition: opacity 0.3s;
+      "></div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', promptHtml);
+    var prompt = document.querySelector('.xhs-login-prompt');
+    var overlay = document.querySelector('.xhs-overlay');
+    
+    setTimeout(() => {
+      prompt.style.opacity = '1';
+      overlay.style.opacity = '1';
+    }, 10);
+    
+    function closePrompt() {
+      prompt.style.opacity = '0';
+      overlay.style.opacity = '0';
+      setTimeout(() => {
+        if (prompt.parentNode) prompt.parentNode.removeChild(prompt);
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      }, 300);
+    }
+    
+    overlay.addEventListener('click', closePrompt);
+    prompt.querySelector('.close-prompt').addEventListener('click', closePrompt);
+  }
+
+  // 智能折叠状态管理
+  var currentExpandedDetails = new Set(); // 当前会话中展开的details
+  
+  // 保存当前交互的details状态
+  function saveCurrentInteractionState(targetDetails) {
+    // 只保存当前用户正在交互的details
+    if (targetDetails && targetDetails.open) {
+      currentExpandedDetails.add(targetDetails.id);
+    }
+  }
+  
+  // 恢复相关的折叠状态（仅在评论提交后）
+  function restoreRelevantExpandedState() {
+    currentExpandedDetails.forEach(function(detailsId) {
+      var details = document.getElementById(detailsId);
+      if (details) {
+        details.open = true;
+      }
+    });
+  }
+  
+  // 清除状态（页面加载时）
+  function clearExpandedState() {
+    currentExpandedDetails.clear();
+  }
+
+  // 处理文本框交互
+  function handleTextareaEvents(textarea) {
+    var postId = textarea.id.split('-')[2]; // 从 comment-input-123 中提取 123
+    var formActions = document.getElementById('form-actions-' + postId);
+    var submitBtn = document.getElementById('submit-btn-' + postId);
+    var form = document.getElementById('comment-form-' + postId);
+    
+    if (!formActions || !submitBtn || !form) return;
+    
+    // 移除已有的事件监听器
+    textarea.removeEventListener('focus', handleTextareaFocus);
+    textarea.removeEventListener('input', handleTextareaInput);
+    form.removeEventListener('submit', handleFormSubmit);
+    
+    // 添加新的事件监听器
+    textarea.addEventListener('focus', handleTextareaFocus);
+    textarea.addEventListener('input', handleTextareaInput);
+    form.addEventListener('submit', handleFormSubmit);
+    
+    function handleTextareaFocus() {
+      formActions.style.display = 'flex';
+    }
+    
+    function handleTextareaInput() {
+      var hasContent = textarea.value.trim().length > 0;
+      submitBtn.disabled = !hasContent;
+    }
+    
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      
+      if (submitBtn.disabled) return;
+      
+      var formData = new FormData(form);
+      submitBtn.disabled = true;
+      submitBtn.textContent = '发布中...';
+      
+      fetch(form.action, {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: new URLSearchParams(formData)
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          showToast('评论发布成功');
+          textarea.value = '';
+          formActions.style.display = 'none';
+          
+          // 只在评论发布成功后，刷新页面前保存当前交互的details状态到sessionStorage
+          if (currentExpandedDetails.size > 0) {
+            sessionStorage.setItem('keepExpanded', JSON.stringify([...currentExpandedDetails]));
+          }
+          
+          // 刷新页面显示新评论
+          setTimeout(() => window.location.reload(), 1000);
+        } else {
+          showToast('发布失败：' + data.message);
+        }
+      })
+      .catch(error => {
+        showToast('发布失败，请重试');
+      })
+      .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '发布';
+      });
+    }
+  }
+
+  // 处理懒加载更多评论
+  function handleLoadMoreComments(e) {
+    var summary = e.currentTarget;
+    var postId = summary.getAttribute('data-post-id');
+    var page = parseInt(summary.getAttribute('data-page'));
+    var container = document.getElementById('more-comments-' + postId);
+    
+    if (container.innerHTML !== '') return; // 已加载过
+    
+    summary.textContent = '加载中...';
+    
+    fetch(`/api/comments/${postId}?page=${page}`)
+      .then(response => response.json())
+      .then(data => {
+        if (data.success && data.comments.length > 0) {
+          container.innerHTML = data.comments.map(comment => createCommentHTML(comment, postId)).join('');
+          
+          // 重新绑定事件
+          bindEvents();
+          
+          if (!data.has_more) {
+            summary.textContent = '已加载全部评论';
+          } else {
+            summary.setAttribute('data-page', page + 1);
+            summary.textContent = `查看更多评论 ▼`;
+          }
+        } else {
+          summary.textContent = '暂无更多评论';
+        }
+      })
+      .catch(error => {
+        console.error('加载评论失败:', error);
+        summary.textContent = '加载失败，点击重试';
+      });
+  }
+
+  // 无限滚动加载更多帖子
+  var isLoading = false;
+  
+  function loadMorePosts() {
+    if (isLoading) return;
+    
+    var trigger = document.getElementById('scroll-trigger');
+    if (!trigger) return;
+    
+    var page = parseInt(trigger.getAttribute('data-page'));
+    if (!page) return;
+    
+    isLoading = true;
+    
+    fetch(`/feed?page=${page}`)
+      .then(response => response.text())
+      .then(html => {
+        // 简单的HTML解析和插入
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(html, 'text/html');
+        var newPosts = doc.querySelectorAll('.xhs-post');
+        var container = document.getElementById('posts-container');
+        
+        newPosts.forEach(post => {
+          container.appendChild(post);
+        });
+        
+        // 重新绑定事件
+        bindEvents();
+        
+        // 检查是否还有更多
+        var nextTrigger = doc.getElementById('scroll-trigger');
+        if (nextTrigger) {
+          trigger.setAttribute('data-page', nextTrigger.getAttribute('data-page'));
+        } else {
+          trigger.outerHTML = '<div class="xhs-load-indicator">~ 已经到底啦 ~</div>';
+        }
+        
+        isLoading = false;
+      })
+      .catch(error => {
+        console.error('加载帖子失败:', error);
+        isLoading = false;
+      });
+  }
+  
+  // 监听滚动事件
+  function handleScroll() {
+    var trigger = document.getElementById('scroll-trigger');
+    if (!trigger || isLoading) return;
+    
+    var rect = trigger.getBoundingClientRect();
+    var windowHeight = window.innerHeight;
+    
+    // 当触发器进入视窗底部时开始加载
+    if (rect.top <= windowHeight + 200) {
+      loadMorePosts();
+    }
+  }
+  
+  // 检查用户是否已登录
+  var isLoggedIn = {{ 'true' if is_logged_in else 'false' }};
+
+  // 绑定事件
+  function bindEvents() {
+    if (isLoggedIn) {
+      // 已登录用户的正常交互
+      // 回复按钮
+      document.querySelectorAll('.js-reply').forEach(function(link) {
+        link.removeEventListener('click', handleReplyClick);
+        link.addEventListener('click', handleReplyClick);
+      });
+      
+      // 回复内容点击
+      document.querySelectorAll('.js-reply-target').forEach(function(element) {
+        element.removeEventListener('click', handleReplyClick);
+        element.addEventListener('click', handleReplyClick);
+      });
+      
+      // 点赞按钮
+      document.querySelectorAll('.js-like').forEach(function(button) {
+        button.removeEventListener('click', handleLikeClick);
+        button.addEventListener('click', handleLikeClick);
+      });
+      
+      // 评论表单交互
+      document.querySelectorAll('.xhs-textarea').forEach(function(textarea) {
+        handleTextareaEvents(textarea);
+      });
+    } else {
+      // 未登录用户的提示交互
+      document.querySelectorAll('.js-reply, .js-reply-target').forEach(function(element) {
+        element.removeEventListener('click', showLoginPrompt);
+        element.addEventListener('click', function(e) {
+          e.preventDefault();
+          showLoginPrompt();
+        });
+      });
+      
+      document.querySelectorAll('.js-like').forEach(function(button) {
+        button.removeEventListener('click', showLoginPrompt);
+        button.addEventListener('click', function(e) {
+          e.preventDefault();
+          showLoginPrompt();
+        });
+      });
+      
+      // 用户昵称点击也提示登录
+      document.querySelectorAll('.xhs-comment-username, .xhs-reply-username, .xhs-username').forEach(function(link) {
+        link.removeEventListener('click', showLoginPrompt);
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          showLoginPrompt();
+        });
+      });
+    }
+    
+    // 公共功能
+    // 加载更多评论
+    document.querySelectorAll('.load-more-comments').forEach(function(summary) {
+      summary.removeEventListener('click', handleLoadMoreComments);
+      summary.addEventListener('click', handleLoadMoreComments);
+    });
+    
+    // 无限滚动监听
+    window.removeEventListener('scroll', handleScroll);
+    if (isLoggedIn) {
+      window.addEventListener('scroll', handleScroll);
+    }
+  }
+  
+  // 创建评论HTML
+  function createCommentHTML(comment, postId) {
+    var avatar_bg = 'hsl(' + (hashCode(comment.username || comment.nickname) % 360) + ', 70%, 85%)';
+    var cname = comment.nickname || comment.username;
     
     return `
-      <div class="comment-item" style="padding: 12px 0; border-bottom: 1px solid var(--border-light);">
-        <div style="display: flex; gap: 12px;">
-          <div class="xhs-avatar" style="width: 32px; height: 32px; font-size: 12px; background: ${avatar_bg};">
+      <div class="xhs-comment-item">
+        <div class="xhs-comment-main">
+          <div class="xhs-comment-avatar" style="background: ${avatar_bg};">
             ${cname.slice(0, 2).toUpperCase()}
           </div>
-          <div style="flex: 1;">
-            <div style="display: flex; gap: 8px; margin-bottom: 6px;">
-              <span style="font-size: 13px; font-weight: 600; color: var(--text-black);">${cname}</span>
-              <span style="font-size: 12px; color: var(--text-light);">${comment.created_at}</span>
+          <div class="xhs-comment-body">
+            <div class="xhs-comment-header">
+              <span class="xhs-comment-username">${cname}</span>
+              <div class="xhs-comment-time">${comment.created_at}</div>
             </div>
-            <div style="font-size: 14px; color: var(--text-black);">${comment.content}</div>
+            <div class="xhs-comment-content">${comment.content}</div>
+            <div class="xhs-comment-actions">
+              <a class="xhs-comment-btn js-reply" href="#comment-form-${postId}" data-post="${postId}" data-cid="${comment.id}" data-name="${cname}">回复</a>
+              <button class="xhs-comment-btn js-like" data-comment-id="${comment.id}">点赞 <span class="like-count"></span></button>
+            </div>
           </div>
         </div>
       </div>
@@ -474,6 +1694,32 @@
     }
     return Math.abs(hash);
   }
+  
+  // 页面加载完成后初始化
+  document.addEventListener('DOMContentLoaded', function() {
+    bindEvents();
+    
+    // 恢复上次评论提交前的交互状态（仅一次）
+    try {
+      var keepExpanded = sessionStorage.getItem('keepExpanded');
+      if (keepExpanded) {
+        var detailsIds = JSON.parse(keepExpanded);
+        detailsIds.forEach(function(id) {
+          var details = document.getElementById(id);
+          if (details) {
+            details.open = true;
+          }
+        });
+        // 使用后立即清除，确保不影响其他页面操作
+        sessionStorage.removeItem('keepExpanded');
+      }
+    } catch (e) {
+      console.log('恢复折叠状态失败:', e);
+    }
+    
+    // 清除当前会话的状态
+    clearExpandedState();
+  });
 })();
 </script>
 
