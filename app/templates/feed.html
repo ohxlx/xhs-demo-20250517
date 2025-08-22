@@ -791,7 +791,7 @@
                     </button>
                   {% endif %}
                 </div>
-                <div class="xhs-post-time">{{ p.created_at }}</div>
+                <div class="xhs-post-time">{{ p.created_at.strftime('%Y年%m月%d日') }}</div>
               </div>
             </div>
             <div class="xhs-post-content">{{ p.content | e }}</div>

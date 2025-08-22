@@ -513,7 +513,7 @@
     background: #ff3838;
   }
   
-  /* 创意笔记网格布局 */
+  /* ====== 笔记展示区域 ====== */
   .xhs-notes-section {
     margin-top: 24px;
   }
@@ -523,31 +523,93 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 24px;
+    position: relative;
   }
   
   .xhs-section-title {
-    margin: 0;
-    color: var(--text-black);
     font-size: 20px;
     font-weight: 700;
+    color: var(--text-black);
+    margin: 0;
+  }
+  
+  /* 右上角小书架装饰 */
+  .xhs-mini-bookshelf {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 8px 12px;
+    background: linear-gradient(45deg, #8B4513 0%, #A0522D 100%);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    position: relative;
   }
   
-  .xhs-section-title::before {
-    content: '📖';
-    font-size: 20px;
+  .xhs-mini-book {
+    width: 12px;
+    height: 18px;
+    border-radius: 2px;
+    margin: 0 1px;
+    transition: transform 0.3s ease;
   }
   
-  .xhs-notes-stats {
-    color: var(--text-light);
+  .xhs-mini-book:nth-child(1) {
+    background: #ff6b6b;
+    height: 16px;
+  }
+  
+  .xhs-mini-book:nth-child(2) {
+    background: #4ecdc4;
+    height: 18px;
+  }
+  
+  .xhs-mini-book:nth-child(3) {
+    background: #45b7d1;
+    height: 14px;
+  }
+  
+  .xhs-mini-plant {
+    font-size: 12px;
+    margin-left: 4px;
+    animation: float 2s ease-in-out infinite;
+  }
+  
+  .xhs-mini-bookshelf:hover .xhs-mini-book {
+    transform: translateY(-2px);
+  }
+  
+  .xhs-mini-bookshelf:hover .xhs-mini-book:nth-child(2) {
+    transform: translateY(-4px);
+  }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
+  
+  /* 空状态样式 */
+  .xhs-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-gray);
+  }
+  
+  .xhs-empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.6;
+  }
+  
+  .xhs-empty-text {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-black);
+  }
+  
+  .xhs-empty-subtext {
     font-size: 14px;
-    background: linear-gradient(135deg, var(--xhs-red-light), #fff5f7);
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-weight: 500;
-    border: 1px solid rgba(254, 44, 84, 0.1);
+    opacity: 0.8;
   }
   
   /* 创意瀑布流网格 */
@@ -637,13 +699,33 @@
     text-overflow: ellipsis;
   }
   
-  .xhs-card-stats {
+  .xhs-card-footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 12px 20px;
     background: var(--bg-light);
     border-top: 1px solid var(--border-light);
+  }
+  
+  .xhs-card-date {
+    font-size: 12px;
+    color: var(--text-gray);
+    font-weight: 500;
+  }
+  
+  .xhs-card-stats {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  
+  .xhs-stat {
+    font-size: 12px;
+    color: var(--text-gray);
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
   
   .xhs-stats-left {
@@ -874,47 +956,42 @@
     </div>
   </div>
   
-  <!-- 我的笔记 - 瀑布流布局 -->
+  <!-- 我的笔记 -->
   <div class="xhs-notes-section">
     <div class="xhs-section-header">
       <h2 class="xhs-section-title">我的笔记</h2>
+      <div class="xhs-mini-bookshelf">
+        <div class="xhs-mini-book"></div>
+        <div class="xhs-mini-book"></div>
+        <div class="xhs-mini-book"></div>
+        <div class="xhs-mini-plant">🌿</div>
+      </div>
     </div>
     
     {% if posts %}
-      <div class="xhs-creative-grid" id="notes-grid">
+      <div class="xhs-creative-grid">
         {% for p in posts %}
-          <div class="xhs-creative-card" data-post-id="{{ p.id }}" onclick="goToPostDetail({{ p.id }})" style="cursor: pointer;">
-            <div class="xhs-card-corner"></div>
-            <div class="xhs-card-header">
-              <div class="xhs-card-date">{{ p.created_at.strftime('%m-%d') }}</div>
-            </div>
+          <div class="xhs-creative-card" data-post-id="{{ p.id }}">
             <div class="xhs-card-content">
-              <div class="xhs-content-text">{{ p.content[:150] }}{% if p.content|length > 150 %}...{% endif %}</div>
+              <div class="xhs-card-text">{{ p.content }}</div>
             </div>
-            <div class="xhs-card-stats">
-              <div class="xhs-stats-left">
-                <div class="xhs-stat-item">
-                  <span class="xhs-stat-icon">📊</span>
-                  <span class="xhs-stat-number">{{ p.views_count or 0 }}</span>
-                </div>
-                <div class="xhs-stat-item">
-                  <span class="xhs-stat-icon">💖</span>
-                  <span class="xhs-stat-number">{{ p.likes_count or 0 }}</span>
-                </div>
-                <div class="xhs-stat-item">
-                  <span class="xhs-stat-icon">💬</span>
-                  <span class="xhs-stat-number">{{ p.comments_count or 0 }}</span>
-                </div>
+            <div class="xhs-card-footer">
+              <div class="xhs-card-date">{{ p.created_at.strftime('%Y年%m月%d日') }}</div>
+              <div class="xhs-card-stats">
+                <span class="xhs-stat">📊 {{ p.views_count or 0 }}</span>
+                <span class="xhs-stat">💬 {{ p.comments_count or 0 }}</span>
+                <span class="xhs-stat">💖 {{ p.likes_count or 0 }}</span>
               </div>
             </div>
+            <div class="xhs-card-corner"></div>
           </div>
         {% endfor %}
       </div>
     {% else %}
-      <div class="xhs-empty">
+      <div class="xhs-empty-state">
         <div class="xhs-empty-icon">📝</div>
-        <p>还没有发布任何笔记</p>
-        <p class="sub-text">开始记录你的美好生活吧～</p>
+        <div class="xhs-empty-text">还没有写过笔记呢</div>
+        <div class="xhs-empty-subtext">点击上方按钮开始记录美好时光吧！</div>
       </div>
     {% endif %}
   </div>
@@ -934,6 +1011,7 @@ function testFunction() {
   alert('JavaScript正常工作');
 }
 
+
 // 其他全局函数
 function showFollowingList() {
   alert('关注列表功能');
@@ -949,6 +1027,314 @@ function closeFollowModal() {
 
 function goToUserProfile(username) {
   alert('用户主页: ' + username);
+}
+
+// 关于页面功能
+function showAbout() {
+  const aboutModal = document.createElement('div');
+  aboutModal.className = 'xhs-about-modal';
+  aboutModal.innerHTML = `
+    <div class="xhs-about-overlay" onclick="closeAbout()"></div>
+    <div class="xhs-about-content">
+      <div class="xhs-about-header">
+        <h3>关于我们 ✨</h3>
+        <button class="xhs-about-close" onclick="closeAbout()">×</button>
+      </div>
+      <div class="xhs-about-body">
+        <div class="xhs-author-intro">
+          <div class="xhs-author-avatar">👑</div>
+          <div class="xhs-author-name">王子大大</div>
+          <div class="xhs-author-title">软件开发者 & 创意设计师</div>
+        </div>
+        
+        <div class="xhs-intro-text">
+          <p>🌟 用心打造每一个细节</p>
+          <p>💝 致力于创造美好的用户体验</p>
+          <p>🚀 让技术充满温度与情感</p>
+        </div>
+        
+        <div class="xhs-project-info">
+          <div class="xhs-info-item">
+            <span class="xhs-info-label">项目作者</span>
+            <span class="xhs-info-value">王子大大</span>
+          </div>
+          <div class="xhs-info-item">
+            <span class="xhs-info-label">开发时间</span>
+            <span class="xhs-info-value">2025年8月</span>
+          </div>
+          <div class="xhs-info-item">
+            <span class="xhs-info-label">技术支持</span>
+            <span class="xhs-info-value">基于Claude Code开发</span>
+          </div>
+        </div>
+        
+        <div class="xhs-fun-facts">
+          <div class="xhs-fact-item">
+            <span class="xhs-fact-emoji">☕</span>
+            <span>咖啡驱动编程</span>
+          </div>
+          <div class="xhs-fact-item">
+            <span class="xhs-fact-emoji">🎨</span>
+            <span>设计即生活</span>
+          </div>
+          <div class="xhs-fact-item">
+            <span class="xhs-fact-emoji">🌙</span>
+            <span>夜猫子开发者</span>
+          </div>
+        </div>
+        
+        <div class="xhs-love-message">
+          <div class="xhs-heart-animation">💖</div>
+          <p>感谢你使用这个小作品！</p>
+          <p>每一行代码都注入了满满的爱意～</p>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  // 添加样式
+  const style = document.createElement('style');
+  style.id = 'about-modal-style';
+  style.textContent = `
+    .xhs-about-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 10001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s;
+    }
+    
+    .xhs-about-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+    
+    .xhs-about-content {
+      position: relative;
+      background: white;
+      border-radius: 20px;
+      max-width: 400px;
+      margin: 20px;
+      overflow: hidden;
+      animation: slideInUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    .xhs-about-header {
+      background: linear-gradient(135deg, #ff6b6b, #feca57);
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      color: white;
+    }
+    
+    .xhs-about-header h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    
+    .xhs-about-close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    
+    .xhs-about-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .xhs-about-body {
+      padding: 24px;
+      text-align: center;
+    }
+    
+    .xhs-author-intro {
+      margin-bottom: 20px;
+    }
+    
+    .xhs-author-avatar {
+      font-size: 48px;
+      margin-bottom: 8px;
+      animation: bounce 2s infinite;
+    }
+    
+    .xhs-author-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--xhs-red);
+      margin-bottom: 4px;
+    }
+    
+    .xhs-author-title {
+      font-size: 14px;
+      color: var(--text-gray);
+    }
+    
+    .xhs-intro-text {
+      margin: 20px 0;
+    }
+    
+    .xhs-intro-text p {
+      margin: 8px 0;
+      font-size: 14px;
+      color: var(--text-black);
+    }
+    
+    .xhs-project-info {
+      background: var(--bg-light);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 20px 0;
+      text-align: left;
+    }
+    
+    .xhs-info-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    
+    .xhs-info-item:last-child {
+      border-bottom: none;
+    }
+    
+    .xhs-info-label {
+      font-size: 14px;
+      color: var(--text-gray);
+      font-weight: 500;
+    }
+    
+    .xhs-info-value {
+      font-size: 14px;
+      color: var(--text-black);
+      font-weight: 600;
+    }
+    
+    .xhs-fun-facts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 20px 0;
+    }
+    
+    .xhs-fact-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-gray);
+    }
+    
+    .xhs-fact-emoji {
+      font-size: 16px;
+    }
+    
+    .xhs-love-message {
+      background: var(--xhs-red-light);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 20px;
+    }
+    
+    .xhs-heart-animation {
+      font-size: 24px;
+      animation: heartbeat 1.5s infinite;
+      margin-bottom: 8px;
+    }
+    
+    .xhs-love-message p {
+      margin: 4px 0;
+      font-size: 13px;
+      color: var(--text-black);
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    
+    @keyframes slideInUp {
+      from { 
+        transform: translateY(30px) scale(0.9); 
+        opacity: 0; 
+      }
+      to { 
+        transform: translateY(0) scale(1); 
+        opacity: 1; 
+      }
+    }
+    
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { 
+        transform: translateY(0); 
+      }
+      40% { 
+        transform: translateY(-10px); 
+      }
+      60% { 
+        transform: translateY(-5px); 
+      }
+    }
+    
+    @keyframes heartbeat {
+      0%, 100% { 
+        transform: scale(1); 
+      }
+      50% { 
+        transform: scale(1.2); 
+      }
+    }
+  `;
+  
+  document.head.appendChild(style);
+  document.body.appendChild(aboutModal);
+  document.body.style.overflow = 'hidden';
+  
+  // 设置全局变量以便关闭
+  window.currentAboutModal = { modal: aboutModal, style: style };
+}
+
+function closeAbout() {
+  if (window.currentAboutModal) {
+    const { modal, style } = window.currentAboutModal;
+    modal.style.animation = 'fadeOut 0.3s';
+    setTimeout(() => {
+      if (modal.parentNode) document.body.removeChild(modal);
+      if (style.parentNode) document.head.removeChild(style);
+      document.body.style.overflow = '';
+    }, 300);
+    window.currentAboutModal = null;
+  }
 }
 
 // 页面加载完成后初始化基本功能
@@ -993,6 +1379,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const hamburgerBtn = document.getElementById('hamburger-btn');
   const settingsOverlay = document.getElementById('settings-overlay');
   const closeSettings = document.getElementById('close-settings');
+  const aboutItem = document.getElementById('about-item');
   
   if (hamburgerBtn && settingsOverlay && closeSettings) {
     hamburgerBtn.addEventListener('click', function() {
@@ -1015,6 +1402,23 @@ document.addEventListener('DOMContentLoaded', function() {
         settingsOverlay.classList.remove('show');
         document.body.style.overflow = '';
       }
+    });
+  }
+  
+  // 关于按钮事件绑定
+  if (aboutItem) {
+    aboutItem.addEventListener('click', function() {
+      console.log('关于按钮被点击');
+      // 先关闭设置面板
+      if (hamburgerBtn && settingsOverlay) {
+        hamburgerBtn.classList.remove('active');
+        settingsOverlay.classList.remove('show');
+        document.body.style.overflow = '';
+      }
+      // 延迟一点显示关于页面，让关闭动画完成
+      setTimeout(function() {
+        showAbout();
+      }, 300);
     });
   }
 });
