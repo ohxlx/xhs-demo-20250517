@@ -270,6 +270,154 @@
     font-size: 16px;
     font-weight: 500;
     color: var(--text-black);
+    flex: 1;
+  }
+  
+  .xhs-settings-arrow {
+    font-size: 12px;
+    color: var(--text-gray);
+    transition: transform 0.2s;
+    margin-left: auto;
+  }
+  
+  .xhs-settings-arrow.rotated {
+    transform: rotate(90deg);
+  }
+  
+  /* 关于页面内联样式 */
+  .xhs-about-section {
+    background: var(--bg-light);
+    border-top: 1px solid var(--border-light);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .xhs-about-section.show {
+    max-height: 600px;
+  }
+  
+  .xhs-about-inline-content {
+    padding: 24px;
+  }
+  
+  .xhs-author-intro {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  .xhs-author-avatar {
+    font-size: 32px;
+    margin-bottom: 8px;
+    animation: bounce 2s infinite;
+  }
+  
+  .xhs-author-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--xhs-red);
+    margin-bottom: 4px;
+  }
+  
+  .xhs-author-title {
+    font-size: 12px;
+    color: var(--text-gray);
+  }
+  
+  .xhs-intro-text {
+    margin: 16px 0;
+  }
+  
+  .xhs-intro-text p {
+    margin: 8px 0;
+    font-size: 14px;
+    color: var(--text-black);
+    text-align: center;
+  }
+  
+  .xhs-project-info {
+    margin: 16px 0;
+  }
+  
+  .xhs-info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 13px;
+  }
+  
+  .xhs-info-item:last-child {
+    border-bottom: none;
+  }
+  
+  .xhs-info-label {
+    color: var(--text-gray);
+  }
+  
+  .xhs-info-value {
+    color: var(--text-black);
+    font-weight: 500;
+  }
+  
+  .xhs-fun-facts {
+    display: flex;
+    justify-content: space-around;
+    margin: 16px 0;
+    padding: 16px 0;
+    background: var(--bg-white);
+    border-radius: var(--radius-medium);
+  }
+  
+  .xhs-fact-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text-gray);
+  }
+  
+  .xhs-fact-emoji {
+    font-size: 16px;
+  }
+  
+  .xhs-love-message {
+    text-align: center;
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--xhs-red-light);
+    border-radius: var(--radius-medium);
+  }
+  
+  .xhs-heart-animation {
+    font-size: 24px;
+    margin-bottom: 8px;
+    animation: pulse 2s infinite;
+  }
+  
+  .xhs-love-message p {
+    margin: 4px 0;
+    font-size: 13px;
+    color: var(--xhs-red);
+  }
+  
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+      transform: translateY(0);
+    }
+    40% {
+      transform: translateY(-10px);
+    }
+    60% {
+      transform: translateY(-5px);
+    }
+  }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
   }
   
   /* 响应式设计 */
@@ -911,9 +1059,63 @@
           <div class="xhs-settings-icon">🚪</div>
           <div class="xhs-settings-text">退出登录</div>
         </div>
-        <div class="xhs-settings-item" id="about-item">
+        <div class="xhs-settings-item" id="about-item" onclick="toggleAboutSection()">
           <div class="xhs-settings-icon">💫</div>
           <div class="xhs-settings-text">关于</div>
+          <div class="xhs-settings-arrow" id="about-arrow">▼</div>
+        </div>
+      </div>
+      
+      <!-- 关于内容区域 -->
+      <div class="xhs-about-section" id="about-section">
+        <div class="xhs-about-inline-content">
+          <div class="xhs-author-intro">
+            <div class="xhs-author-avatar">👑</div>
+            <div class="xhs-author-name">王子大大</div>
+            <div class="xhs-author-title">软件开发者 & 创意设计师</div>
+          </div>
+          
+          <div class="xhs-intro-text">
+            <p>🌟 用心打造每一个细节</p>
+            <p>💝 致力于创造美好的用户体验</p>
+            <p>🚀 让技术充满温度与情感</p>
+          </div>
+          
+          <div class="xhs-project-info">
+            <div class="xhs-info-item">
+              <span class="xhs-info-label">项目作者</span>
+              <span class="xhs-info-value">王子大大</span>
+            </div>
+            <div class="xhs-info-item">
+              <span class="xhs-info-label">开发时间</span>
+              <span class="xhs-info-value">2025年8月</span>
+            </div>
+            <div class="xhs-info-item">
+              <span class="xhs-info-label">技术支持</span>
+              <span class="xhs-info-value">基于Claude Code开发</span>
+            </div>
+          </div>
+          
+          <div class="xhs-fun-facts">
+            <div class="xhs-fact-item">
+              <span class="xhs-fact-emoji">☕</span>
+              <span>咖啡驱动编程</span>
+            </div>
+            <div class="xhs-fact-item">
+              <span class="xhs-fact-emoji">🎨</span>
+              <span>设计即生活</span>
+            </div>
+            <div class="xhs-fact-item">
+              <span class="xhs-fact-emoji">🌙</span>
+              <span>夜猫子开发者</span>
+            </div>
+          </div>
+          
+          <div class="xhs-love-message">
+            <div class="xhs-heart-animation">💖</div>
+            <p>感谢你使用这个小作品！</p>
+            <p>每一行代码都注入了满满的爱意～</p>
+          </div>
         </div>
       </div>
       
@@ -1029,8 +1231,27 @@ function goToUserProfile(username) {
   alert('用户主页: ' + username);
 }
 
-// 关于页面功能
-function showAbout() {
+// 关于页面内联功能
+function toggleAboutSection() {
+  const aboutSection = document.getElementById('about-section');
+  const aboutArrow = document.getElementById('about-arrow');
+  
+  if (aboutSection && aboutArrow) {
+    if (aboutSection.classList.contains('show')) {
+      // 隐藏关于区域
+      aboutSection.classList.remove('show');
+      aboutArrow.innerHTML = '▶';
+      aboutArrow.classList.remove('rotated');
+    } else {
+      // 显示关于区域
+      aboutSection.classList.add('show');
+      aboutArrow.innerHTML = '▼';
+      aboutArrow.classList.add('rotated');
+    }
+  }
+}
+
+function __old_showAbout() {
   const aboutModal = document.createElement('div');
   aboutModal.className = 'xhs-about-modal';
   aboutModal.innerHTML = `
@@ -1405,22 +1626,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
   
-  // 关于按钮事件绑定
-  if (aboutItem) {
-    aboutItem.addEventListener('click', function() {
-      console.log('关于按钮被点击');
-      // 先关闭设置面板
-      if (hamburgerBtn && settingsOverlay) {
-        hamburgerBtn.classList.remove('active');
-        settingsOverlay.classList.remove('show');
-        document.body.style.overflow = '';
-      }
-      // 延迟一点显示关于页面，让关闭动画完成
-      setTimeout(function() {
-        showAbout();
-      }, 300);
-    });
-  }
+  // 关于按钮事件已改为内联onclick调用toggleAboutSection()
 });
 </script>
 

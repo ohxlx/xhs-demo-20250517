@@ -785,7 +785,7 @@
                   
                   <!-- 关注按钮放在用户名旁边 -->
                   {% if is_logged_in and p.user_id != session.get('uid') %}
-                    <button class="xhs-follow-btn" data-user-id="{{ p.user_id }}" onclick="toggleFollow({{ p.user_id }}, this)">
+                    <button class="xhs-follow-btn {{ 'following' if p.is_following else '' }}" data-user-id="{{ p.user_id }}" onclick="toggleFollow({{ p.user_id }}, this)">
                       <span class="follow-text">+ 关注</span>
                       <span class="following-text">已关注</span>
                     </button>

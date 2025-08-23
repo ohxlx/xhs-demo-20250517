@@ -10,9 +10,13 @@
       "Bash(curl:*)",
       "Bash(taskkill:*)",
       "Bash(git checkout:*)",
-      "Bash(grep:*)"
+      "Bash(grep:*)",
+      "Bash(git add:*)"
     ],
     "deny": [],
-    "ask": []
+    "ask": [],
+    "additionalDirectories": [
+      "D:\\mnt\\d\\Users\\xlxso\\PycharmProject"
+    ]
   }
 }
